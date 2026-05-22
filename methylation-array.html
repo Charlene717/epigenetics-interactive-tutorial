@@ -1,0 +1,402 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 2: Methylation Arrays — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html" class="active">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 2 / 9</div>
+<h1 data-zh="甲基化晶片 (450K / EPIC / EPIC v2)" data-en="Methylation Arrays (450K / EPIC / EPIC v2)">甲基化晶片 (450K / EPIC / EPIC v2)</h1>
+<p class="subtitle" data-lang="zh">以預先設計的探針偵測數十萬個 CpG 位點——大型臨床 cohort 的金標準。</p>
+<p class="subtitle" data-lang="en">Predesigned probes to measure hundreds of thousands of CpGs — the gold standard for large clinical cohorts.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Why arrays still matter ===== -->
+<section class="section">
+<div class="section-label" data-zh="為何重要" data-en="WHY ARRAYS">為何重要</h2>
+<h2 data-zh="為什麼 array 至今仍是臨床主流？" data-en="Why arrays remain the clinical mainstream?">為什麼 array 至今仍是臨床主流？</h2>
+<div data-lang="zh">
+<p>儘管 NGS 越來越便宜，<strong>Illumina Infinium methylation array</strong>（450K、EPIC v1、EPIC v2）至今仍是 <strong>EWAS (Epigenome-Wide Association Study)</strong> 的金標準。原因有三：</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>成本低</strong>：每樣本約 USD 250–400，遠低於 WGBS（USD 600–1,500）。</li>
+<li><strong>可重複性高</strong>：probe-based 方法 batch-to-batch CV &lt; 2%，跨研究比較容易。</li>
+<li><strong>大型公開資料庫支援</strong>：TCGA、GEO、ARIES、PACE 等累積數十萬筆 array 樣本。</li>
+</ol>
+<p>缺點是 <strong>僅涵蓋預先設計的位點</strong>（EPIC v2 ~ 935K CpG），對 enhancer / 非編碼區的解析度有限。</p>
+</div>
+<div data-lang="en">
+<p>Even as NGS becomes cheaper, the <strong>Illumina Infinium methylation array</strong> (450K, EPIC v1, EPIC v2) remains the gold standard for <strong>EWAS (Epigenome-Wide Association Study)</strong> for three reasons:</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Low cost:</strong> ~USD 250–400 per sample, much less than WGBS (USD 600–1,500).</li>
+<li><strong>High reproducibility:</strong> probe-based assays have batch-to-batch CV &lt; 2%, enabling cross-study comparison.</li>
+<li><strong>Massive public archives:</strong> TCGA, GEO, ARIES, PACE accumulate hundreds of thousands of array samples.</li>
+</ol>
+<p>The drawback is <strong>limited to predesigned sites</strong> (EPIC v2 ~935K CpGs), with reduced coverage of enhancers / non-coding regions.</p>
+</div>
+
+<table class="comp-table">
+<thead><tr><th>Array</th><th data-zh="發行年" data-en="Year">年</th><th data-zh="CpG 數" data-en="CpG count">CpG 數</th><th data-zh="特色" data-en="Features">特色</th></tr></thead>
+<tbody>
+<tr><td>HM27K</td><td>2009</td><td>~27K</td><td data-lang="zh">早期，僅啟動子 CpG island</td><td data-lang="en">Early, only promoter CpG islands</td></tr>
+<tr><td>HM450K</td><td>2011</td><td>~485K</td><td data-lang="zh">啟動子 + enhancer + 非 CpG-island，TCGA 主力</td><td data-lang="en">Promoter + enhancer + non-island, TCGA workhorse</td></tr>
+<tr><td>EPIC v1</td><td>2016</td><td>~865K</td><td data-lang="zh">新增 333K 個遠端 enhancer (FANTOM5)，取代 450K</td><td data-lang="en">Added 333K distal enhancers (FANTOM5), replaced 450K</td></tr>
+<tr><td><strong>EPIC v2</strong></td><td>2023</td><td><strong>~935K</strong></td><td data-lang="zh">移除 ~80K 失效 probe + 新增 enhancer/replicates，<strong>當前主流</strong></td><td data-lang="en">Removed ~80K failed probes + added enhancers/replicates, <strong>current standard</strong></td></tr>
+</tbody></table>
+</section>
+
+<!-- ===== Section 2: Probe design ===== -->
+<section class="section">
+<div class="section-label" data-zh="探針設計" data-en="PROBE DESIGN">探針設計</h2>
+<h2 data-zh="Type I vs Type II Probe 設計" data-en="Type I vs Type II Probe Design">Type I vs Type II Probe 設計</h2>
+<div data-lang="zh"><p>Infinium array 同時使用兩種探針，<strong>不同設計會產生不同的 β 值分佈</strong>，這也是後續 normalization 必須處理的關鍵問題。</p></div>
+<div data-lang="en"><p>Infinium arrays use two probe designs, <strong>producing different β-value distributions</strong> — the central issue normalization must address.</p></div>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>🔵 <span data-zh="Type I（兩條探針）" data-en="Type I (two beads)">Type I（兩條探針）</span></h4>
+<div data-lang="zh">
+<p>同一位點設計<strong>兩條探針</strong>，分別對應「全甲基化」與「全未甲基化」延伸序列，<strong>共用同一個顏色通道</strong>（紅或綠）。</p>
+<p><strong>優點：</strong>dynamic range 寬、雙峰分明。<br><strong>缺點：</strong>佔位多、設計複雜。<br>HM450K 中 ~28% probes 為 Type I（多用於 CpG-island）。</p>
+</div>
+<div data-lang="en">
+<p>Two beads per locus, one matching fully methylated, the other fully unmethylated extension sequence — <strong>same color channel</strong> (red or green).</p>
+<p><strong>Pros:</strong> wider dynamic range, distinct bimodal peaks.<br><strong>Cons:</strong> uses more space, complex design.<br>~28% of HM450K probes are Type I (mostly at CpG islands).</p>
+</div>
+</div>
+
+<div class="card"><h4>🟢 <span data-zh="Type II（單條探針）" data-en="Type II (one bead)">Type II（單條探針）</span></h4>
+<div data-lang="zh">
+<p>只用<strong>一條探針</strong>，在最末端 CpG 進行 single-base extension：methylated → 綠色 (G)，unmethylated → 紅色 (A/T)。</p>
+<p><strong>優點：</strong>探針數加倍。<br><strong>缺點：</strong>β 值<strong>壓縮 (compressed)</strong>——很少達到 0 或 1，且 dynamic range 比 Type I 窄。</p>
+<p>HM450K 中 ~72% 為 Type II。</p>
+</div>
+<div data-lang="en">
+<p>One bead per locus, single-base extension at terminal CpG: methylated → green (G), unmethylated → red (A/T).</p>
+<p><strong>Pros:</strong> doubles probe density.<br><strong>Cons:</strong> β values are <strong>compressed</strong> — rarely reach 0 or 1, narrower dynamic range than Type I.</p>
+<p>~72% of HM450K probes are Type II.</p>
+</div>
+</div>
+</div>
+
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-zh="Type I vs Type II 的 β 值分佈差異是 array 分析最關鍵的偏差。最常見的修正是 <strong>BMIQ (Beta-Mixture Quantile)</strong> 或 <strong>SWAN (Subset-quantile Within Array Normalization)</strong>，建議納入每個分析流程。" data-lang="zh"></span>
+<span data-en="The Type I vs Type II β-value distribution difference is the most critical bias in array analysis. The standard corrections are <strong>BMIQ (Beta-Mixture Quantile)</strong> or <strong>SWAN (Subset-quantile Within Array Normalization)</strong> — include them in every pipeline." data-lang="en"></span>
+</div></div>
+</section>
+
+<!-- ===== Section 3: β vs M value ===== -->
+<section class="section">
+<div class="section-label" data-zh="關鍵量值" data-en="KEY METRICS">關鍵量值</h2>
+<h2 data-zh="β 值 vs M 值：什麼時候用哪個？" data-en="β-value vs M-value: When to use which?">β 值 vs M 值：什麼時候用哪個？</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>β-value (0–1)</h4>
+<div data-lang="zh">
+<p><code>β = M / (M + U + 100)</code></p>
+<p>直觀表示「<strong>甲基化比例</strong>」——0 = 完全未甲基化，1 = 完全甲基化。常數 100 為 stabilizer。</p>
+<p><strong>適用：</strong>視覺化、報告、與生物學意義溝通。<br><strong>缺點：</strong>0/1 兩端方差異質 (heteroscedastic)，<strong>不適合做線性模型統計</strong>。</p>
+</div>
+<div data-lang="en">
+<p><code>β = M / (M + U + 100)</code></p>
+<p>Intuitive "methylation fraction" — 0 = unmethylated, 1 = methylated. The 100 is a stabilizer.</p>
+<p><strong>Use:</strong> visualization, reporting, biological communication.<br><strong>Drawback:</strong> heteroscedastic at extremes — <strong>not suited for linear models</strong>.</p>
+</div>
+</div>
+
+<div class="card"><h4>M-value (−∞, +∞)</h4>
+<div data-lang="zh">
+<p><code>M = log<sub>2</sub>(β / (1 − β))</code></p>
+<p>對 β 做 logit 轉換，使方差均勻 (homoscedastic)。</p>
+<p><strong>適用：</strong>limma、線性模型、做 EWAS 統計 (DMP 檢定)。<br><strong>缺點：</strong>失去直覺意義，極端值 ±∞ 不易解讀。</p>
+</div>
+<div data-lang="en">
+<p><code>M = log<sub>2</sub>(β / (1 − β))</code></p>
+<p>Logit transform of β → homoscedastic variance.</p>
+<p><strong>Use:</strong> limma, linear models, EWAS statistics (DMP testing).<br><strong>Drawback:</strong> less intuitive; extreme ±∞ values hard to interpret.</p>
+</div>
+</div>
+</div>
+<div class="callout tip"><span class="callout-icon">💡</span><div>
+<span data-lang="zh"><strong>實務原則：</strong>分析統計用 <strong>M-value</strong>，報告與視覺化轉回 <strong>β-value</strong>。Du et al. (2010) Genome Biology 是經典文獻。</span>
+<span data-lang="en"><strong>Practical rule:</strong> use <strong>M-values for statistics</strong>, convert back to <strong>β-values</strong> for reporting and plots. Du et al. (2010) Genome Biology is the canonical reference.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Interactive β/M simulator ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動模擬" data-en="INTERACTIVE">互動模擬</h2>
+<h2 data-zh="β ⇄ M 值轉換器" data-en="β ⇄ M Value Converter">β ⇄ M 值轉換器</h2>
+<div data-lang="zh"><p>調整下方滑桿改變 β 值，觀察對應的 M 值與分佈位置。</p></div>
+<div data-lang="en"><p>Move the slider to set β value and see the corresponding M value and distribution position.</p></div>
+<div class="interactive-panel">
+<div class="slider-group"><label><span data-zh="β 值（甲基化比例）" data-en="β value">β value</span> <span id="valBeta">0.50</span></label><input type="range" id="sliderBeta" min="1" max="99" value="50" step="1"></div>
+<div class="sim-stats">
+<span class="sim-stat pass" id="statBeta">β = 0.50</span>
+<span class="sim-stat" style="background:var(--c-highlight-light);color:#8a6d28" id="statM">M = 0.00</span>
+<span class="sim-stat" id="statBio">—</span>
+</div>
+<div class="chart-container"><canvas id="bmChart"></canvas></div>
+</div>
+</section>
+
+<!-- ===== Section 5: Pipeline ===== -->
+<section class="section">
+<div class="section-label" data-zh="分析流程" data-en="ANALYSIS PIPELINE">分析流程</h2>
+<h2 data-zh="minfi / ChAMP 完整分析流程" data-en="Full minfi / ChAMP Pipeline">minfi / ChAMP 完整分析流程</h2>
+
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① 讀入 IDAT 並 QC" data-en="① Load IDAT files & QC">① 讀入 IDAT 並 QC</h4>
+<div data-lang="zh"><p><strong>IDAT</strong> 是 Illumina 原始 intensity 檔。用 <code>minfi::read.metharray.exp()</code> 讀入，<code>detectionP()</code> 計算每個 CpG 的 detection p-value，<strong>p &gt; 0.01 的位點視為無訊號需移除</strong>。每樣本應 &gt; 95% 通過。</p></div>
+<div data-lang="en"><p><strong>IDAT</strong> = Illumina raw intensity files. Load with <code>minfi::read.metharray.exp()</code>; <code>detectionP()</code> computes detection p-values; <strong>sites with p &gt; 0.01 are removed</strong>. Each sample should have &gt; 95% sites passing.</p></div>
+</div>
+
+<div class="workflow-step" data-step="2"><h4 data-zh="② Normalization" data-en="② Normalization">② Normalization</h4>
+<div data-lang="zh"><p>選擇對應方法 — 沒有「最好」，看資料類型：</p>
+<ul style="margin:6px 0 6px 22px;line-height:1.7;color:var(--c-ink-light)">
+<li><strong>noob</strong>：背景校正 + dye-bias correction，最常用的入門。</li>
+<li><strong>SWAN / BMIQ</strong>：修正 Type I/II probe 差異。</li>
+<li><strong>Funnorm</strong>：控制 batch (functional normalization)，TCGA 大規模研究常用。</li>
+<li><strong>Quantile</strong>：強假設所有樣本分佈相同，做<strong>同質組織</strong>時可用。</li>
+</ul></div>
+<div data-lang="en"><p>Choose method by data type — no single "best":</p>
+<ul style="margin:6px 0 6px 22px;line-height:1.7;color:var(--c-ink-light)">
+<li><strong>noob</strong>: background + dye-bias correction, common starting point.</li>
+<li><strong>SWAN / BMIQ</strong>: corrects Type I/II probe bias.</li>
+<li><strong>Funnorm</strong>: functional normalization controlling for batch — used in TCGA-scale studies.</li>
+<li><strong>Quantile</strong>: strong assumption that all samples share the same distribution — for <strong>homogeneous tissues</strong>.</li>
+</ul></div>
+</div>
+
+<div class="workflow-step" data-step="3"><h4 data-zh="③ Probe filtering" data-en="③ Probe filtering">③ Probe filtering</h4>
+<div data-lang="zh"><p>移除：(a) detection p 不通過的 probe、(b) cross-reactive probes（與多個位點配對）、(c) SNP-influenced probes（CpG 上或末端 5 bp 內有常見 SNP）、(d) sex chromosomes（若分析常染色體）。Chen et al. (2013) 與 Pidsley et al. (2016) 整理了標準黑名單。</p></div>
+<div data-lang="en"><p>Remove: (a) probes failing detection p, (b) cross-reactive probes (matching multiple loci), (c) SNP-influenced probes (common SNP at CpG or within 5 bp), (d) sex chromosomes (if studying autosomes). Chen et al. (2013) and Pidsley et al. (2016) provide standard blacklists.</p></div>
+</div>
+
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Cell-type deconvolution" data-en="④ Cell-type deconvolution">④ Cell-type deconvolution</h4>
+<div data-lang="zh"><p><strong>關鍵！</strong>血液、PBMC 等混合樣本中，細胞組成差異會嚴重混淆 DMP 訊號。使用 <strong>Houseman 演算法</strong>（minfi 的 <code>estimateCellCounts2</code>）從 array 數據估算 6 種白血球比例，並作為協變量納入 model。</p></div>
+<div data-lang="en"><p><strong>Critical!</strong> In blood / PBMC mixed samples, cell composition differences confound DMP signal. Use the <strong>Houseman algorithm</strong> (minfi's <code>estimateCellCounts2</code>) to estimate proportions of 6 leukocyte types and include as covariates.</p></div>
+</div>
+
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ DMP / DMR 分析" data-en="⑤ DMP / DMR analysis">⑤ DMP / DMR 分析</h4>
+<div data-lang="zh"><p>DMP（單位點）：<code>limma</code> 用 M-value 跑線性模型；DMR（區域）：<strong>DMRcate</strong>（kernel smoothing）或 <strong>Bumphunter</strong>。校正：Bonferroni 或 Benjamini-Hochberg；EWAS 通常 p &lt; 1e-7 才稱顯著。</p></div>
+<div data-lang="en"><p>DMP (single site): <code>limma</code> linear model on M-values; DMR (region): <strong>DMRcate</strong> (kernel smoothing) or <strong>Bumphunter</strong>. Correction: Bonferroni or BH; EWAS typically requires p &lt; 1e-7 for significance.</p></div>
+</div>
+
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ Epigenetic age (clock)" data-en="⑥ Epigenetic age (clock)">⑥ Epigenetic age (clock)</h4>
+<div data-lang="zh"><p>進階：以 Horvath (353 CpG)、Hannum、PhenoAge、GrimAge 等模型估算 <strong>表觀年齡</strong>。可作為老化、疾病風險、暴露的 biomarker。<code>methylclock</code> R 包可一次計算多種 clock。</p></div>
+<div data-lang="en"><p>Advanced: estimate <strong>epigenetic age</strong> using Horvath (353 CpG), Hannum, PhenoAge, GrimAge models. A biomarker for aging, disease risk, and exposures. The <code>methylclock</code> R package computes multiple clocks at once.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="minfi 完整 R 流程" data-en="Complete minfi R Pipeline">minfi 完整 R 流程</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'r1')">R / minfi</button><button class="code-tab-btn" onclick="switchTab(this,'r2')">R / ChAMP</button></div>
+
+<div class="code-tab-content active" id="r1"><pre><span class="func">library</span>(minfi)
+<span class="func">library</span>(IlluminaHumanMethylationEPICv2anno.20a1.hg38)
+
+<span class="comment"># 1. Load IDAT files</span>
+baseDir &lt;- <span class="str">"./idat/"</span>
+targets &lt;- <span class="func">read.metharray.sheet</span>(baseDir)
+rgSet   &lt;- <span class="func">read.metharray.exp</span>(targets = targets, force = <span class="kw">TRUE</span>)
+
+<span class="comment"># 2. Detection p-value QC</span>
+detP &lt;- <span class="func">detectionP</span>(rgSet)
+keep_samples &lt;- <span class="func">colMeans</span>(detP) &lt; <span class="num">0.01</span>
+rgSet &lt;- rgSet[, keep_samples]
+
+<span class="comment"># 3. Normalization (noob + BMIQ)</span>
+mSet &lt;- <span class="func">preprocessNoob</span>(rgSet)
+<span class="func">library</span>(wateRmelon)
+betas &lt;- <span class="func">BMIQ</span>(<span class="func">getBeta</span>(mSet))
+
+<span class="comment"># 4. Probe filtering</span>
+keep_probes &lt;- <span class="func">rowSums</span>(detP[<span class="func">rownames</span>(betas),] &lt; <span class="num">0.01</span>) == <span class="func">ncol</span>(detP)
+betas &lt;- betas[keep_probes, ]
+<span class="comment"># Remove cross-reactive / SNP probes (use Chen 2013 / Pidsley 2016 lists)</span>
+betas &lt;- betas[!<span class="func">rownames</span>(betas) %in% blacklist, ]
+
+<span class="comment"># 5. Cell-type deconvolution (for blood samples)</span>
+cellCounts &lt;- <span class="func">estimateCellCounts2</span>(rgSet, compositeCellType = <span class="str">"Blood"</span>)
+
+<span class="comment"># 6. DMP analysis with limma</span>
+<span class="func">library</span>(limma)
+M &lt;- <span class="func">log2</span>(betas / (<span class="num">1</span> - betas))   <span class="comment"># Convert β → M</span>
+design &lt;- <span class="func">model.matrix</span>(~ group + age + sex + cellCounts$counts, targets)
+fit &lt;- <span class="func">lmFit</span>(M, design) %&gt;% <span class="func">eBayes</span>()
+DMPs &lt;- <span class="func">topTable</span>(fit, coef = <span class="str">"groupTreat"</span>, number = Inf, adjust = <span class="str">"BH"</span>)
+
+<span class="comment"># 7. DMR analysis with DMRcate</span>
+<span class="func">library</span>(DMRcate)
+annotated &lt;- <span class="func">cpg.annotate</span>(<span class="str">"array"</span>, M, what = <span class="str">"M"</span>, arraytype = <span class="str">"EPICv2"</span>,
+                         analysis.type = <span class="str">"differential"</span>, design = design, coef = <span class="num">2</span>)
+DMRs &lt;- <span class="func">dmrcate</span>(annotated, lambda = <span class="num">1000</span>, C = <span class="num">2</span>) %&gt;% <span class="func">extractRanges</span>()</pre></div>
+
+<div class="code-tab-content" id="r2"><pre><span class="func">library</span>(ChAMP)
+
+<span class="comment"># All-in-one: load + filter + normalize + DMP + DMR + GSEA</span>
+myLoad &lt;- <span class="func">champ.load</span>(directory = <span class="str">"./idat/"</span>, arraytype = <span class="str">"EPIC"</span>)
+
+<span class="comment"># Normalize (BMIQ is default; also: SWAN, PBC, FunctionalNormalization)</span>
+myNorm &lt;- <span class="func">champ.norm</span>(beta = myLoad$beta, method = <span class="str">"BMIQ"</span>, plotBMIQ = <span class="kw">TRUE</span>)
+
+<span class="comment"># SVD / Batch detection</span>
+<span class="func">champ.SVD</span>(beta = myNorm, pd = myLoad$pd)
+
+<span class="comment"># Correct batch with ComBat if needed</span>
+myCombat &lt;- <span class="func">champ.runCombat</span>(beta = myNorm, pd = myLoad$pd, batchname = <span class="str">"Slide"</span>)
+
+<span class="comment"># DMP</span>
+myDMP &lt;- <span class="func">champ.DMP</span>(beta = myCombat, pheno = myLoad$pd$Sample_Group)
+
+<span class="comment"># DMR (Bumphunter / ProbeLasso / DMRcate)</span>
+myDMR &lt;- <span class="func">champ.DMR</span>(beta = myCombat, pheno = myLoad$pd$Sample_Group, method = <span class="str">"DMRcate"</span>)
+
+<span class="comment"># GSEA on DMP results</span>
+myGSEA &lt;- <span class="func">champ.GSEA</span>(beta = myCombat, DMP = myDMP[[<span class="num">1</span>]], DMR = myDMR)
+
+<span class="comment"># Block (large megabase-scale) and CNA detection</span>
+myBlock &lt;- <span class="func">champ.Block</span>(beta = myCombat)
+myCNA   &lt;- <span class="func">champ.CNA</span>(intensity = myLoad$intensity, pheno = myLoad$pd$Sample_Group)</pre></div>
+</div>
+</section>
+
+<!-- ===== Section 7: Common pitfalls ===== -->
+<section class="section">
+<div class="section-label" data-zh="常見陷阱" data-en="PITFALLS">常見陷阱</h2>
+<h2 data-zh="EWAS 分析常見陷阱" data-en="Common EWAS Pitfalls">EWAS 分析常見陷阱</h2>
+
+<div class="callout danger"><span class="callout-icon">🚧</span><div>
+<div data-lang="zh">
+<strong>① Batch effect 沒處理 → 假陽性海嘯：</strong>不同 chip slide、scanner、處理日期都會引入 batch。務必先做 PCA / SVD 視覺化檢查，再用 <code>ChAMP.runCombat()</code> 或 <code>RUVm</code> 校正。<br>
+<strong>② 沒做 cell-type deconvolution：</strong>血液 / 唾液樣本中，細胞組成變化常常解釋了 30–80% 的差異訊號。<strong>必須</strong>當作協變量。<br>
+<strong>③ 直接用 β 跑 limma：</strong>β 值在 0/1 兩端方差不均，會造成 t-test 偽訊號。請轉成 M-value 再做。<br>
+<strong>④ 忽略性別 / 種族：</strong>X 染色體 dosage 與 ancestry-specific SNP 都會影響 β。如不分析就先過濾 chrX / chrY 與 SNP-affected probes。<br>
+<strong>⑤ 過度信任 array 上的 enhancer probe：</strong>EPIC 雖加入 enhancer 區，但密度遠低於 WGBS。重大 enhancer 發現需 WGBS 確認。
+</div>
+<div data-lang="en">
+<strong>① Ignoring batch effects → false-positive tsunami:</strong> Chip slide, scanner, processing date all introduce batch. Visualize with PCA/SVD first, then correct with <code>ChAMP.runCombat()</code> or <code>RUVm</code>.<br>
+<strong>② Skipping cell-type deconvolution:</strong> In blood/saliva, composition variation often explains 30–80% of methylation signal. <strong>Must</strong> include as covariate.<br>
+<strong>③ Running limma directly on β:</strong> β has heteroscedastic variance at 0/1, causing spurious t-test signals. Convert to M-values first.<br>
+<strong>④ Ignoring sex / ancestry:</strong> X chromosome dosage and ancestry-specific SNPs affect β. Filter chrX / chrY and SNP-affected probes if not analyzing.<br>
+<strong>⑤ Over-trusting array "enhancer" probes:</strong> EPIC adds enhancer probes but density is far below WGBS. Validate major enhancer findings with WGBS.
+</div>
+</div></div>
+</section>
+
+<!-- ===== Section 8: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. 為什麼 EWAS 多用 M-value 而非 β-value 跑 limma 線性模型？</p>
+<p data-lang="en">1. Why do EWAS analyses use M-values (not β-values) for limma linear models?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. M-value 比較容易解釋</span><span data-lang="en">A. M-values are more interpretable</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. M-value 在 0/1 端方差均勻（homoscedastic）</span><span data-lang="en">B. M-values have homoscedastic variance at 0/1 extremes</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. M-value 比較好計算</span><span data-lang="en">C. M-values are faster to compute</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. M-value 不需要 normalization</span><span data-lang="en">D. M-values need no normalization</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. Type I 與 Type II probe 的關鍵差異是？</p>
+<p data-lang="en">2. The key difference between Type I and Type II probes is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. Type I 偵測 CpG，Type II 偵測 CHG</span><span data-lang="en">A. Type I detects CpG, Type II detects CHG</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. Type I 用紅光，Type II 用綠光</span><span data-lang="en">B. Type I uses red, Type II uses green</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Type I 用兩條探針共用一個顏色；Type II 用一條探針偵測兩種狀態</span><span data-lang="en">C. Type I uses two probes one color; Type II uses one probe two states</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 沒有實質差異</span><span data-lang="en">D. No real difference</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">3. 你做血液 EWAS，比較疾病組與對照組，發現幾百個顯著 DMP。最該<strong>優先</strong>檢查的混淆因素是？</p>
+<p data-lang="en">3. Your blood EWAS finds hundreds of significant DMPs. The <strong>most important</strong> confounder to check first?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 樣本性別比例</span><span data-lang="en">A. Sex ratio</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 樣本年齡分佈</span><span data-lang="en">B. Age distribution</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 白血球細胞組成 (cell-type composition)</span><span data-lang="en">C. Leukocyte cell-type composition</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 飲食偏好</span><span data-lang="en">D. Dietary preference</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">4. 下列哪個是 array 分析中<strong>必須做</strong>的 normalization 任務？</p>
+<p data-lang="en">4. Which is a <strong>required</strong> normalization step in array analysis?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. Type I/II probe 差異校正（BMIQ / SWAN）</span><span data-lang="en">A. Type I/II probe correction (BMIQ / SWAN)</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 把 β 值轉成 0/1 binary</span><span data-lang="en">B. Convert β to 0/1 binary</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 用 RPKM 標準化</span><span data-lang="en">C. RPKM normalization</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 把 IDAT 轉成 FASTQ</span><span data-lang="en">D. Convert IDAT to FASTQ</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="dna-methylation.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="DNA 甲基化定序 (WGBS / RRBS)" data-en="DNA Methylation Sequencing (WGBS / RRBS)">DNA 甲基化定序 (WGBS / RRBS)</span></a>
+<a href="chipseq.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="ChIP-seq" data-en="ChIP-seq">ChIP-seq</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// β / M chart
+const labelsBM=[];for(let i=1;i<100;i++)labelsBM.push((i/100).toFixed(2));
+const mvalues=labelsBM.map(b=>Math.log2(+b/(1-+b)));
+const bmChart=new Chart(document.getElementById('bmChart'),{
+  type:'line',
+  data:{labels:labelsBM,datasets:[
+    {label:'M = log2(β/(1-β))',data:mvalues,borderColor:'rgba(26,107,90,0.9)',backgroundColor:'rgba(26,107,90,0.1)',pointRadius:0,fill:true,tension:0.3},
+    {label:'Current point',data:[],borderColor:'rgba(192,57,43,1)',backgroundColor:'rgba(192,57,43,1)',pointRadius:10,showLine:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,scales:{x:{title:{display:true,text:'β value'}},y:{title:{display:true,text:'M value'},min:-7,max:7}},plugins:{legend:{position:'top'}}}
+});
+function upd(){
+  const L=I18n.get();
+  const b=+document.getElementById('sliderBeta').value/100;
+  const m=Math.log2(b/(1-b));
+  document.getElementById('valBeta').textContent=b.toFixed(2);
+  document.getElementById('statBeta').textContent='β = '+b.toFixed(2);
+  document.getElementById('statM').textContent='M = '+m.toFixed(2);
+  let bio;
+  if(b<0.2)bio=L==='zh'?'幾乎未甲基化':'Mostly unmethylated';
+  else if(b<0.4)bio=L==='zh'?'低度甲基化':'Low methylation';
+  else if(b<0.6)bio=L==='zh'?'中等（hemi-methylated）':'Intermediate (hemi-methylated)';
+  else if(b<0.8)bio=L==='zh'?'高度甲基化':'Highly methylated';
+  else bio=L==='zh'?'幾乎全甲基化':'Fully methylated';
+  document.getElementById('statBio').textContent=bio;
+  const pointData=labelsBM.map((bb,i)=>+bb===+b.toFixed(2)?mvalues[i]:null);
+  bmChart.data.datasets[1].data=pointData;
+  bmChart.update('none');
+}
+document.getElementById('sliderBeta').addEventListener('input',upd);
+document.addEventListener('langchange',upd);
+upd();
+
+// Quiz
+const QF={
+  zh:{q1_y:'M-value 對 β 做 logit，使方差均勻，符合線性模型假設。',q1_n:'正確答案：方差均勻。',q2_y:'Type I 兩條探針共用顏色；Type II 單探針靠延伸鹼基的顏色差別判讀。',q2_n:'正確答案：C。',q3_y:'血液 EWAS 中細胞組成差異可解釋大半訊號，務必做 cell-type deconvolution。',q3_n:'正確答案：細胞組成。',q4_y:'BMIQ/SWAN 校正 Type I/II 差異是 array normalization 的關鍵步驟。',q4_n:'正確答案：BMIQ / SWAN。'},
+  en:{q1_y:'M-value applies logit to β, yielding homoscedastic variance suitable for linear models.',q1_n:'Correct answer: homoscedastic variance.',q2_y:'Type I: two probes share one color; Type II: single probe distinguishes states by extension base color.',q2_n:'Correct answer: C.',q3_y:'In blood EWAS, cell composition explains much of the signal — always do cell-type deconvolution.',q3_n:'Correct answer: cell-type composition.',q4_y:'BMIQ/SWAN correcting Type I/II bias is critical in array normalization.',q4_n:'Correct answer: BMIQ / SWAN.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

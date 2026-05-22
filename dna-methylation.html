@@ -1,0 +1,436 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 1: DNA Methylation (WGBS/RRBS) — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html" class="active">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 1 / 9</div>
+<h1 data-zh="DNA 甲基化定序 (WGBS / RRBS)" data-en="DNA Methylation Sequencing (WGBS / RRBS)">DNA 甲基化定序 (WGBS / RRBS)</h1>
+<p class="subtitle" data-lang="zh">以 bisulfite 把未甲基化 C 轉成 T，再用 NGS 讀出每個 CpG 的甲基化比例。</p>
+<p class="subtitle" data-lang="en">Bisulfite converts unmethylated C to T; NGS then reads out methylation level at every CpG.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Biology Background ===== -->
+<section class="section">
+<div class="section-label" data-zh="生物背景" data-en="BIOLOGY">生物背景</div>
+<h2 data-zh="DNA 甲基化的生物學" data-en="The Biology of DNA Methylation">DNA 甲基化的生物學</h2>
+<div data-lang="zh">
+<p><strong>5-methylcytosine (5mC)</strong> 是哺乳動物最豐富的 DNA 修飾，主要發生在 <strong>CpG dinucleotide</strong>（5'-C-G-3'）的胞嘧啶上。整個人類基因組約有 <strong>2,800 萬個 CpG</strong>，其中 70–80% 處於高甲基化狀態。</p>
+<p>但 CpG 在基因組中分佈並不均勻：高密度的「<strong>CpG island</strong>」（長度 ~500 bp、CpG 觀察/預期比 &gt; 0.6）大多位於啟動子上游，且絕大多數處於<strong>低甲基化</strong>狀態（保護啟動子活性）。CpG 沙漠則散佈於基因間區、重複序列上，通常高度甲基化以抑制 transposon。</p>
+<p><strong>動態調控：</strong>DNMT1 維持親代甲基化模式；DNMT3A/3B 進行從頭甲基化 (de novo)；TET1/2/3 將 5mC 氧化為 5hmC/5fC/5caC，啟動去甲基化路徑。</p>
+</div>
+<div data-lang="en">
+<p><strong>5-methylcytosine (5mC)</strong> is the most abundant DNA modification in mammals, occurring primarily on cytosines in <strong>CpG dinucleotides</strong> (5'-C-G-3'). The human genome contains ~<strong>28 million CpGs</strong>, of which 70–80% are highly methylated.</p>
+<p>However, CpG distribution is uneven: dense "<strong>CpG islands</strong>" (~500 bp, observed/expected CpG ratio &gt; 0.6) lie mostly upstream of promoters and are typically <strong>hypomethylated</strong> to protect promoter activity. CpG deserts in intergenic / repetitive regions are usually heavily methylated to silence transposons.</p>
+<p><strong>Dynamic regulation:</strong> DNMT1 maintains parental methylation patterns; DNMT3A/3B perform de novo methylation; TET1/2/3 oxidize 5mC to 5hmC/5fC/5caC, initiating demethylation pathways.</p>
+</div>
+<div class="callout tip"><span class="callout-icon">🧠</span><div>
+<span data-lang="zh"><strong>基因組三大區域的甲基化規則：</strong><br>① <strong>啟動子 CpG island</strong>：低甲基化 → 基因可表達；若被異常高甲基化（如腫瘤抑癌基因）→ 沉默。<br>② <strong>基因體 (gene body)</strong>：高甲基化常與<strong>強表達</strong>正相關（exon &gt; intron）。<br>③ <strong>重複序列 (LINE/SINE)</strong>：高甲基化抑制 transposon 跳躍；去甲基化會造成基因組不穩定。</span>
+<span data-lang="en"><strong>Three regional rules of methylation:</strong><br>① <strong>Promoter CpG islands</strong>: hypomethylated → gene can be expressed; aberrant hypermethylation (e.g., of tumor suppressors) → silencing.<br>② <strong>Gene body</strong>: high methylation is often positively correlated with <strong>strong expression</strong> (exon &gt; intron).<br>③ <strong>Repetitive elements (LINE/SINE)</strong>: hypermethylation suppresses transposon jumping; demethylation causes genome instability.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 2: Bisulfite Conversion ===== -->
+<section class="section">
+<div class="section-label" data-zh="核心原理" data-en="CORE PRINCIPLE">核心原理</div>
+<h2 data-zh="Bisulfite Conversion 的化學原理" data-en="The Chemistry of Bisulfite Conversion">Bisulfite Conversion 的化學原理</h2>
+<div data-lang="zh">
+<p>由於 5mC 和未甲基化 C 在 NGS 序列上完全相同，必須先做<strong>化學轉換</strong>：</p>
+<ol style="margin:8px 0 12px 22px;color:var(--c-ink-light);line-height:1.9">
+<li><strong>Sodium bisulfite (NaHSO<sub>3</sub>)</strong> 在低 pH 下與胞嘧啶反應，先轉成 cytosine sulfonate。</li>
+<li>水解（高溫鹼性）後脫氨基 (deamination)，<strong>未甲基化 C → U</strong>。</li>
+<li>PCR 放大時 U 被讀成 <strong>T</strong>；而 <strong>5mC 不受影響、仍讀為 C</strong>。</li>
+</ol>
+<p>對位 (alignment) 時，將 reference genome 模擬同樣的 C→T 轉換（Bismark 的做法），即可正確比對。</p>
+</div>
+<div data-lang="en">
+<p>Since 5mC and unmethylated C are indistinguishable in raw NGS reads, a <strong>chemical conversion</strong> step is required:</p>
+<ol style="margin:8px 0 12px 22px;color:var(--c-ink-light);line-height:1.9">
+<li><strong>Sodium bisulfite (NaHSO<sub>3</sub>)</strong> reacts with cytosine at low pH, forming cytosine sulfonate.</li>
+<li>Alkaline desulfonation then deaminates: <strong>unmethylated C → U</strong>.</li>
+<li>During PCR, U is read as <strong>T</strong>; <strong>5mC remains C</strong>.</li>
+</ol>
+<p>For alignment, the reference is simulated with the same C→T conversion (the Bismark approach) to enable correct mapping.</p>
+</div>
+
+<div class="diagram-box">
+<svg viewBox="0 0 640 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- Top: original -->
+  <text x="20" y="30" font-family="DM Sans" font-size="13" font-weight="700" fill="#1a6b5a">Original</text>
+  <text x="20" y="62" font-family="JetBrains Mono" font-size="18" letter-spacing="2">A T <tspan fill="#c0392b" font-weight="700">C</tspan>(m) G A T <tspan fill="#1a6b5a" font-weight="700">C</tspan> G C T <tspan fill="#c0392b" font-weight="700">C</tspan>(m) G</text>
+  <text x="20" y="84" font-family="DM Sans" font-size="11" fill="#888">Red = methylated, Green = unmethylated</text>
+  <!-- Arrow -->
+  <line x1="320" y1="100" x2="320" y2="140" stroke="#888" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="335" y="125" font-family="DM Sans" font-size="12" fill="#555">Bisulfite + PCR</text>
+  <!-- Bottom: converted -->
+  <text x="20" y="170" font-family="DM Sans" font-size="13" font-weight="700" fill="#1a6b5a">After conversion</text>
+  <text x="20" y="200" font-family="JetBrains Mono" font-size="18" letter-spacing="2">A T <tspan fill="#c0392b" font-weight="700">C</tspan> G A T <tspan fill="#1a6b5a" font-weight="700">T</tspan> G C T <tspan fill="#c0392b" font-weight="700">C</tspan> G</text>
+  <text x="20" y="222" font-family="DM Sans" font-size="11" fill="#888">5mC stays as C; unmethylated C → T</text>
+  <defs><marker id="arr" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0,0 L10,5 L0,10 Z" fill="#888"/></marker></defs>
+</svg>
+<div class="diagram-caption" data-zh="圖：bisulfite 轉換後，原本未甲基化的 C 變為 T，而 5mC 維持為 C。對齊後比較 C/T 比例即可計算甲基化水平。" data-en="Diagram: After bisulfite conversion, originally unmethylated Cs become Ts while 5mCs remain Cs. Comparing C/T ratios after alignment yields methylation levels."></div>
+</div>
+</section>
+
+<!-- ===== Section 3: WGBS vs RRBS vs EM-seq ===== -->
+<section class="section">
+<div class="section-label" data-zh="技術比較" data-en="TECH COMPARISON">技術比較</div>
+<h2 data-zh="WGBS vs RRBS vs EM-seq" data-en="WGBS vs RRBS vs EM-seq">WGBS vs RRBS vs EM-seq</h2>
+<table class="comp-table">
+<thead><tr>
+<th data-zh="特性" data-en="Feature">特性</th>
+<th>WGBS</th>
+<th>RRBS</th>
+<th>EM-seq</th>
+</tr></thead>
+<tbody>
+<tr><td data-zh="全名" data-en="Full name"><strong>全名</strong></td><td data-lang="zh">全基因組 BS</td><td data-lang="zh">簡化型 BS</td><td data-lang="zh">酵素轉換</td><td data-lang="en">Whole-Genome BS</td><td data-lang="en">Reduced Representation BS</td><td data-lang="en">Enzymatic Methyl-seq</td></tr>
+<tr><td data-zh="涵蓋範圍" data-en="Coverage"><strong>涵蓋</strong></td><td data-lang="zh">全基因組所有 CpG (~28M)</td><td data-lang="zh">CpG island 周邊 ~3M CpG</td><td data-lang="zh">全基因組 (同 WGBS)</td><td data-lang="en">All ~28M CpGs genome-wide</td><td data-lang="en">~3M CpGs near islands</td><td data-lang="en">Genome-wide (same as WGBS)</td></tr>
+<tr><td data-zh="DNA 需求" data-en="DNA input"><strong>DNA 需求</strong></td><td>~ 100 ng – 1 µg</td><td>~ 100 ng</td><td>~ 10 – 200 ng</td></tr>
+<tr><td data-zh="化學/酵素" data-en="Chemistry"><strong>化學</strong></td><td data-lang="zh">Bisulfite (高劇烈、傷 DNA)</td><td data-lang="zh">MspI 切位 + Bisulfite</td><td data-lang="zh">TET2 + APOBEC（溫和）</td><td data-lang="en">Bisulfite (harsh, degrades DNA)</td><td data-lang="en">MspI digest + bisulfite</td><td data-lang="en">TET2 + APOBEC (gentle)</td></tr>
+<tr><td data-zh="優點" data-en="Pros"><strong>優點</strong></td><td data-lang="zh">最完整、可發現 enhancer/repeats 上的 DMR</td><td data-lang="zh">便宜、樣本量大時最划算</td><td data-lang="zh">DNA 損傷低、長片段、低 GC bias</td><td data-lang="en">Most complete; finds DMRs in enhancers/repeats</td><td data-lang="en">Cheap; best for large cohorts</td><td data-lang="en">Less DNA damage, long fragments, low GC bias</td></tr>
+<tr><td data-zh="缺點" data-en="Cons"><strong>缺點</strong></td><td data-lang="zh">貴 + 需高定序深度 (~30×)</td><td data-lang="zh">幾乎只看 CpG island</td><td data-lang="zh">較新、價格較高</td><td data-lang="en">Expensive; needs ~30× depth</td><td data-lang="en">Limited mostly to CpG islands</td><td data-lang="en">Newer, more expensive</td></tr>
+</tbody></table>
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-lang="zh"><strong>建議：</strong>若要研究<strong>啟動子甲基化</strong>，RRBS 仍是 cost-effective 首選。若研究<strong>enhancer / 全基因組景觀</strong>，務必選 WGBS 或 EM-seq。<strong>EM-seq</strong> 正逐漸取代傳統 WGBS，因為 bisulfite 高劇烈會降解 DNA、降低 mapping rate。</span>
+<span data-lang="en"><strong>Recommendation:</strong> For <strong>promoter methylation</strong>, RRBS remains a cost-effective choice. For <strong>enhancers / genome-wide landscape</strong>, choose WGBS or EM-seq. <strong>EM-seq</strong> is gradually replacing classical WGBS because bisulfite's harshness degrades DNA and reduces mapping rates.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Interactive Methylation Simulator ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動模擬" data-en="INTERACTIVE">互動模擬</div>
+<h2 data-zh="甲基化水平計算模擬器" data-en="Methylation Level Simulator">甲基化水平計算模擬器</h2>
+<div data-lang="zh"><p>調整下方滑桿改變單一 CpG 位點的「真實甲基化比例」與「定序深度 (coverage)」，觀察我們從 reads 中估算出的甲基化比例會如何受 coverage 影響。</p></div>
+<div data-lang="en"><p>Adjust the sliders to change a single CpG's "true methylation fraction" and "sequencing coverage." See how the estimated methylation level (from reads) is influenced by coverage.</p></div>
+<div class="interactive-panel">
+  <div class="slider-group"><label><span data-zh="真實甲基化比例" data-en="True methylation level">真實甲基化比例</span> <span id="valTrue">50%</span></label><input type="range" id="sliderTrue" min="0" max="100" value="50" step="1"></div>
+  <div class="slider-group"><label><span data-zh="定序深度 (Coverage)" data-en="Sequencing coverage">定序深度</span> <span id="valCov">10×</span></label><input type="range" id="sliderCov" min="1" max="50" value="10" step="1"></div>
+  <div class="sim-stats"><span class="sim-stat pass" id="statEst">—</span><span class="sim-stat" style="background:var(--c-highlight-light);color:#8a6d28" id="statSE">—</span></div>
+  <div class="chart-container"><canvas id="methChart"></canvas></div>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;" data-lang="zh">每次點擊「重新抽樣」會模擬一次 reads 抽樣。低 coverage 時估計值波動大；高 coverage 收斂於真值。</p>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;" data-lang="en">Each "Resample" simulates one round of read sampling. Low coverage → high variance; high coverage → estimate converges to truth.</p>
+  <div style="text-align:center;margin-top:8px"><button class="toggle-btn" id="resampleBtn">🔄 <span data-zh="重新抽樣" data-en="Resample">重新抽樣</span></button></div>
+</div>
+<div class="callout tip"><span class="callout-icon">🎓</span><div>
+<span data-lang="zh"><strong>專家提示：</strong>許多工具（如 methylKit、bsseq）預設要求 coverage ≥ 10×，因為低於此值的位點估計誤差會超過 ±15%。對於差異甲基化分析，建議 30× 為宜（ENCODE 標準）。</span>
+<span data-lang="en"><strong>Expert tip:</strong> Most tools (methylKit, bsseq) default to coverage ≥ 10×, because lower values yield &gt; ±15% estimation error. For differential methylation, 30× is recommended (ENCODE standard).</span>
+</div></div>
+</section>
+
+<!-- ===== Section 5: Workflow ===== -->
+<section class="section">
+<div class="section-label" data-zh="標準流程" data-en="STANDARD WORKFLOW">標準流程</div>
+<h2 data-zh="WGBS 分析流程總覽" data-en="WGBS Analysis Pipeline">WGBS 分析流程總覽</h2>
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① 品質控制 (QC)" data-en="① Quality Control">① 品質控制 (QC)</h4>
+<div data-lang="zh"><p>使用 <strong>FastQC</strong> 檢查基本品質；<strong>Trim Galore</strong> 移除接頭與低品質鹼基。BS-seq 通常需要 <strong>Trim Galore --rrbs</strong> 或設定 <code>--clip_r1 9 --clip_r2 9</code> 來剪去 random hexamer priming 引入的偏差。</p></div>
+<div data-lang="en"><p>Use <strong>FastQC</strong> for basic QC; <strong>Trim Galore</strong> to remove adapters and low-quality bases. BS-seq typically needs <strong>Trim Galore --rrbs</strong> or <code>--clip_r1 9 --clip_r2 9</code> to remove biases from random-hexamer priming.</p></div>
+</div>
+
+<div class="workflow-step" data-step="2"><h4 data-zh="② Bisulfite alignment" data-en="② Bisulfite alignment">② Bisulfite alignment</h4>
+<div data-lang="zh"><p>主流工具：<strong>Bismark</strong>（基於 Bowtie2，最普及）、<strong>BWA-METH</strong>（速度快、適合大型基因組）、<strong>gemBS</strong>。三者效能近似（200–300 read pairs/CPU/sec），但 Bismark 對齊穩定度稍差。Reference 需先以 <code>bismark_genome_preparation</code> 建立兩條轉換索引。</p></div>
+<div data-lang="en"><p>Mainstream tools: <strong>Bismark</strong> (Bowtie2-based, most popular), <strong>BWA-METH</strong> (faster for large genomes), <strong>gemBS</strong>. All three are comparable in speed (200–300 read pairs/CPU/s) but Bismark is slightly less stable. The reference must first be indexed with <code>bismark_genome_preparation</code> to build the two converted indices.</p></div>
+</div>
+
+<div class="workflow-step" data-step="3"><h4 data-zh="③ 去除 PCR duplicates" data-en="③ Remove PCR duplicates">③ 去除 PCR duplicates</h4>
+<div data-lang="zh"><p>WGBS 因 bisulfite 損傷需多輪 PCR，duplicate rate 通常較高 (10–30%)。使用 <code>deduplicate_bismark</code> 移除。RRBS <strong>不要</strong>去重——因為 MspI 切位產生相同起點是正常現象。</p></div>
+<div data-lang="en"><p>WGBS often has high duplicate rates (10–30%) due to PCR rounds after bisulfite damage. Use <code>deduplicate_bismark</code>. <strong>Do not</strong> deduplicate RRBS — identical start points from MspI cut sites are expected.</p></div>
+</div>
+
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Methylation extraction" data-en="④ Methylation extraction">④ Methylation extraction</h4>
+<div data-lang="zh"><p>使用 <code>bismark_methylation_extractor</code> 從 BAM 提取每個 cytosine 的甲基化狀態，輸出 <strong>.cov 檔</strong>（每個 CpG 的 methylated / unmethylated count）。可同時分 CpG / CHG / CHH（哺乳動物只看 CpG；植物三者皆需）。</p></div>
+<div data-lang="en"><p>Use <code>bismark_methylation_extractor</code> to extract methylation states per cytosine from BAM, producing <strong>.cov files</strong> (methylated/unmethylated counts per CpG). Can output CpG / CHG / CHH separately (mammals only CpG; plants all three).</p></div>
+</div>
+
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ DMR / DMP 分析" data-en="⑤ DMR / DMP analysis">⑤ DMR / DMP 分析</h4>
+<div data-lang="zh"><p>找出差異甲基化的單一位點 (DMP, Differentially Methylated Position) 與區域 (DMR, Differentially Methylated Region)。常用工具：<strong>methylKit</strong>（CpG-level logistic regression）、<strong>bsseq + DSS</strong>（beta-binomial）、<strong>metilene</strong>（segmentation-based，無需事先定 region）。</p></div>
+<div data-lang="en"><p>Identify Differentially Methylated Positions (DMPs) and Regions (DMRs). Common tools: <strong>methylKit</strong> (logistic regression at CpG level), <strong>bsseq + DSS</strong> (beta-binomial), <strong>metilene</strong> (segmentation-based, no a priori regions).</p></div>
+</div>
+
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ 註釋與功能富集" data-en="⑥ Annotation & functional enrichment">⑥ 註釋與功能富集</h4>
+<div data-lang="zh"><p>使用 <strong>annotatr</strong>、<strong>ChIPseeker</strong> 註釋 DMR 到 promoter / enhancer / gene body / CpG island；再以 GREAT、enrichR、Metascape 進行 pathway 分析。</p></div>
+<div data-lang="en"><p>Annotate DMRs to promoter / enhancer / gene body / CpG island via <strong>annotatr</strong> or <strong>ChIPseeker</strong>; then perform pathway analysis with GREAT, enrichR, or Metascape.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: QC Metrics ===== -->
+<section class="section">
+<div class="section-label" data-zh="QC 指標" data-en="QC METRICS">QC 指標</div>
+<h2 data-zh="必看的 6 個 QC 指標" data-en="6 Must-Check QC Metrics">必看的 6 個 QC 指標</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>🎯 <span data-zh="Bisulfite 轉換率" data-en="Bisulfite conversion rate">Bisulfite 轉換率</span></h4>
+<div data-lang="zh"><p>使用 spike-in <strong>unmethylated lambda DNA</strong> 評估。理想 &gt; <strong>99%</strong>；若 &lt; 98% 表示轉換不完全，未甲基化的 C 可能被誤判為 5mC，造成全 sample 甲基化高估。</p></div>
+<div data-lang="en"><p>Use <strong>unmethylated lambda DNA</strong> as spike-in. Ideal &gt; <strong>99%</strong>; if &lt; 98%, unconverted Cs may be misread as 5mC, causing global overestimation.</p></div>
+</div>
+<div class="card"><h4>📊 <span data-zh="Coverage 分佈" data-en="Coverage distribution">Coverage 分佈</span></h4>
+<div data-lang="zh"><p>WGBS 建議 <strong>30× per replicate</strong>，read length ≥ 100 bp；高精度可達 100×。RRBS 因聚焦 CpG island 可達 20–50×。</p></div>
+<div data-lang="en"><p>WGBS recommended <strong>30× per replicate</strong>, read length ≥ 100 bp; 100× for high precision. RRBS reaches 20–50× since reads concentrate at CpG islands.</p></div>
+</div>
+<div class="card"><h4>🧬 <span data-zh="Mapping rate" data-en="Mapping rate">Mapping rate</span></h4>
+<div data-lang="zh"><p>WGBS 因鹼基只剩三種（A/T/G + C 罕見）→ mapping rate 通常 60–80%（比一般 NGS 低）。若 &lt; 50%，可能是 bisulfite 不完全或 adapter contamination。</p></div>
+<div data-lang="en"><p>WGBS has reduced alphabet (mostly A/T/G + rare C) → mapping rate typically 60–80% (lower than standard NGS). If &lt; 50%, suspect incomplete bisulfite or adapter contamination.</p></div>
+</div>
+<div class="card"><h4>🔁 <span data-zh="PCR duplicate rate" data-en="PCR duplicate rate">PCR duplicate rate</span></h4>
+<div data-lang="zh"><p>WGBS：可接受 &lt; 20%；&gt; 30% 表示文庫複雜度不足，建議重做或增加 input DNA。</p></div>
+<div data-lang="en"><p>WGBS: &lt; 20% acceptable; &gt; 30% suggests insufficient library complexity — consider remaking the library or increasing input DNA.</p></div>
+</div>
+<div class="card"><h4>📐 <span data-zh="M-bias plot" data-en="M-bias plot">M-bias plot</span></h4>
+<div data-lang="zh"><p>檢查 read 不同位置的甲基化比例。若 read 起始或末端有異常偏低/高，代表 random hexamer 或 adapter 影響，需 trim 掉前/後幾個鹼基。</p></div>
+<div data-lang="en"><p>Inspect methylation level at each read position. Abnormal peaks at read ends indicate random-hexamer or adapter artifacts — trim a few bases from those ends.</p></div>
+</div>
+<div class="card"><h4>🧮 <span data-zh="CpG 覆蓋數" data-en="CpG count covered">CpG 覆蓋數</span></h4>
+<div data-lang="zh"><p>WGBS 30× 後通常可覆蓋 &gt; <strong>2,000 萬 CpG</strong>（總 2,800 萬）。若覆蓋 &lt; 1,500 萬，可能需要再加 lane。</p></div>
+<div data-lang="en"><p>WGBS at 30× typically covers &gt; <strong>20 million CpGs</strong> (of total 28M). &lt; 15M suggests adding more sequencing depth.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 7: DMR Decision Tree ===== -->
+<section class="section">
+<div class="section-label" data-zh="工具決策" data-en="TOOL DECISION">工具決策</div>
+<h2 data-zh="DMR 工具選擇引導" data-en="DMR Tool Selection Guide">DMR 工具選擇引導</h2>
+
+<div class="decision-tree">
+<h4>🌳 <span data-zh="DMR 工具決策樹" data-en="DMR Tool Decision Tree">DMR 工具決策樹</span></h4>
+<div data-lang="zh">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>每組樣本數 &lt; 3？<span class="dt-arrow">→</span> 使用 <strong>methylKit</strong>（Fisher's exact / logistic regression，支援小樣本）。</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>每組 ≥ 3 重複，需要嚴謹統計？<span class="dt-arrow">→</span> 使用 <strong>bsseq + DSS</strong>（beta-binomial，考慮 biological dispersion）。</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>不確定 region 大小，希望自動切？<span class="dt-arrow">→</span> 使用 <strong>metilene</strong>（基於 cumulative methylation 差異的 segmentation）。</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>RRBS 數據？<span class="dt-arrow">→</span> 推薦 <strong>methylKit</strong>，因其專為 RRBS 設計，且能處理 CpG 不連續的情況。</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>非二元比較（如時間序列、劑量）？<span class="dt-arrow">→</span> 使用 <strong>bsseq + DMRseq</strong>（generalized least squares）。</div></div>
+</div>
+<div data-lang="en">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>&lt; 3 samples per group? <span class="dt-arrow">→</span> Use <strong>methylKit</strong> (Fisher's exact / logistic regression, handles small samples).</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>≥ 3 replicates per group, want rigorous statistics? <span class="dt-arrow">→</span> Use <strong>bsseq + DSS</strong> (beta-binomial with biological dispersion).</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>Unsure of region size, want automatic segmentation? <span class="dt-arrow">→</span> Use <strong>metilene</strong> (segmentation by cumulative methylation difference).</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>RRBS data? <span class="dt-arrow">→</span> Use <strong>methylKit</strong>, designed specifically for RRBS with discontinuous CpGs.</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>Non-binary comparison (time series, dosage)? <span class="dt-arrow">→</span> Use <strong>bsseq + DMRseq</strong> (generalized least squares).</div></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 8: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</div>
+<h2 data-zh="WGBS 完整 Pipeline 範例" data-en="Full WGBS Pipeline Examples">WGBS 完整 Pipeline 範例</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / Bismark</button><button class="code-tab-btn" onclick="switchTab(this,'r1')">R / methylKit</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / methylpy</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. Build bisulfite-converted genome index</span>
+bismark_genome_preparation --bowtie2 /path/to/genome/
+
+<span class="comment"># 2. Adapter & quality trimming</span>
+trim_galore --paired --clip_r1 9 --clip_r2 9 sample_R1.fq.gz sample_R2.fq.gz
+
+<span class="comment"># 3. Bisulfite alignment</span>
+bismark --bowtie2 --genome /path/to/genome/ \
+    -1 sample_R1_val_1.fq.gz -2 sample_R2_val_2.fq.gz \
+    -o bismark_out/ --multicore <span class="num">4</span>
+
+<span class="comment"># 4. Remove duplicates (WGBS only — NOT for RRBS!)</span>
+deduplicate_bismark --paired bismark_out/sample_R1_val_1_bismark_bt2_pe.bam
+
+<span class="comment"># 5. Methylation extraction → .cov file</span>
+bismark_methylation_extractor --paired-end --comprehensive \
+    --cytosine_report --genome_folder /path/to/genome/ \
+    --output meth_out/ <span class="str">"*.deduplicated.bam"</span>
+
+<span class="comment"># 6. (Optional) Convert to bigwig for IGV/UCSC viewing</span>
+methylation_extractor → coverage2cytosine → bedGraph → bigwig</pre></div>
+
+<div class="code-tab-content" id="r1"><pre><span class="func">library</span>(methylKit)
+
+<span class="comment"># Read Bismark coverage files (.cov)</span>
+file.list &lt;- <span class="func">list</span>(<span class="str">"ctrl1.cov"</span>, <span class="str">"ctrl2.cov"</span>, <span class="str">"treat1.cov"</span>, <span class="str">"treat2.cov"</span>)
+myobj &lt;- <span class="func">methRead</span>(file.list, sample.id=<span class="func">list</span>(<span class="str">"c1"</span>,<span class="str">"c2"</span>,<span class="str">"t1"</span>,<span class="str">"t2"</span>),
+                  assembly=<span class="str">"hg38"</span>, treatment=<span class="func">c</span>(<span class="num">0</span>,<span class="num">0</span>,<span class="num">1</span>,<span class="num">1</span>),
+                  context=<span class="str">"CpG"</span>, pipeline=<span class="str">"bismarkCoverage"</span>, mincov=<span class="num">10</span>)
+
+<span class="comment"># QC: per-sample methylation statistics</span>
+<span class="func">getMethylationStats</span>(myobj[[<span class="num">1</span>]], plot=<span class="kw">TRUE</span>)
+<span class="func">getCoverageStats</span>(myobj[[<span class="num">1</span>]], plot=<span class="kw">TRUE</span>)
+
+<span class="comment"># Filter low-coverage CpGs</span>
+filtered &lt;- <span class="func">filterByCoverage</span>(myobj, lo.count=<span class="num">10</span>, hi.perc=<span class="num">99.9</span>)
+
+<span class="comment"># Merge samples to common positions</span>
+meth &lt;- <span class="func">unite</span>(filtered, destrand=<span class="kw">FALSE</span>)
+
+<span class="comment"># DMP (per-CpG differential methylation)</span>
+myDiff &lt;- <span class="func">calculateDiffMeth</span>(meth, mc.cores=<span class="num">4</span>)
+DMPs   &lt;- <span class="func">getMethylDiff</span>(myDiff, difference=<span class="num">25</span>, qvalue=<span class="num">0.01</span>)
+
+<span class="comment"># DMR (regional)</span>
+tiles &lt;- <span class="func">tileMethylCounts</span>(myobj, win.size=<span class="num">1000</span>, step.size=<span class="num">1000</span>)
+tile_meth &lt;- <span class="func">unite</span>(tiles, destrand=<span class="kw">FALSE</span>)
+DMRs &lt;- <span class="func">calculateDiffMeth</span>(tile_meth) %&gt;% <span class="func">getMethylDiff</span>(difference=<span class="num">25</span>, qvalue=<span class="num">0.01</span>)
+
+<span class="comment"># Visualization</span>
+<span class="func">diffMethPerChr</span>(myDiff, plot=<span class="kw">TRUE</span>, qvalue.cutoff=<span class="num">0.01</span>, meth.cutoff=<span class="num">25</span>)</pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> methylpy
+<span class="kw">from</span> methylpy.DMRfind <span class="kw">import</span> DMRfind
+
+<span class="comment"># 1. Build converted index (one-time)</span>
+methylpy build-reference \
+    --input-files genome.fa --output-prefix genome_methylpy
+
+<span class="comment"># 2. Single-end alignment + methylation calling</span>
+methylpy single-end-pipeline \
+    --read-files sample_R1.fq.gz --sample sample1 \
+    --forward-ref genome_methylpy_f --reverse-ref genome_methylpy_r \
+    --ref-fasta genome.fa --unmethylated-control <span class="str">"chrL:"</span> \
+    --num-procs <span class="num">8</span>
+
+<span class="comment"># 3. DMR finding (multi-group, rate-distance based)</span>
+DMRfind(
+    mc_type=[<span class="str">"CpG"</span>],
+    region_dict={<span class="str">"chr1"</span>: [<span class="num">0</span>, <span class="num">250_000_000</span>]},
+    samples=[<span class="str">"ctrl1"</span>,<span class="str">"ctrl2"</span>,<span class="str">"treat1"</span>,<span class="str">"treat2"</span>],
+    path_to_allc=<span class="str">"./allc/"</span>,
+    output_prefix=<span class="str">"DMR_results"</span>,
+    sample_category=[<span class="str">"ctrl"</span>,<span class="str">"ctrl"</span>,<span class="str">"treat"</span>,<span class="str">"treat"</span>],
+    num_sims=<span class="num">3000</span>, num_sig_tests=<span class="num">8</span>,
+    mc_max_dist=<span class="num">0</span>, dmr_max_dist=<span class="num">250</span>,
+    min_cov=<span class="num">3</span>
+)</pre></div>
+</div>
+</section>
+
+<!-- ===== Section 9: Common Pitfalls ===== -->
+<section class="section">
+<div class="section-label" data-zh="常見陷阱" data-en="COMMON PITFALLS">常見陷阱</div>
+<h2 data-zh="新手最常踩的 5 個坑" data-en="5 Most Common Newbie Pitfalls">新手最常踩的 5 個坑</h2>
+
+<div class="callout danger"><span class="callout-icon">🚧</span><div>
+<div data-lang="zh">
+<strong>① 對 RRBS 做去重複 (deduplication)：</strong>RRBS reads 因 MspI 切位幾乎都從相同位置開始，去重會誤刪 80–95% 的 reads。<br>
+<strong>② 忽略 bisulfite conversion rate：</strong>務必加入 unmethylated lambda spike-in，並確認 &gt; 99%；否則全 sample 甲基化 estimate 會偏高。<br>
+<strong>③ Coverage 不足就做 DMR：</strong>低於 10× 的位點誤差大，建議 mincov=10 過濾。<br>
+<strong>④ 比較 array vs WGBS 不做平台校正：</strong>兩者測甲基化的尺度與 dynamic range 不同，需 quantile normalization 才能合併。<br>
+<strong>⑤ 忽略 CHG / CHH 在植物樣本中：</strong>植物甲基化 60% 以上發生在 CHG/CHH，只看 CpG 會錯失關鍵訊號。
+</div>
+<div data-lang="en">
+<strong>① Deduplicating RRBS reads:</strong> RRBS reads start at MspI sites, so dedup removes 80–95% of reads.<br>
+<strong>② Ignoring bisulfite conversion rate:</strong> Always include unmethylated lambda spike-in and confirm &gt; 99%; otherwise methylation is globally overestimated.<br>
+<strong>③ Running DMR on low coverage:</strong> Sites with &lt; 10× have large error; recommend mincov=10.<br>
+<strong>④ Comparing array vs WGBS without normalization:</strong> Different platforms have different scales/dynamic ranges; quantile normalize before merging.<br>
+<strong>⑤ Ignoring CHG/CHH in plants:</strong> Over 60% of plant methylation is at CHG/CHH; missing them loses key signal.
+</div>
+</div></div>
+</section>
+
+<!-- ===== Section 10: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. Bisulfite 處理後，PCR 結果中哪一種鹼基狀態仍維持為 C？</p>
+<p data-lang="en">1. After bisulfite treatment and PCR, which base state remains as C?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 未甲基化的 C</span><span data-lang="en">A. Unmethylated C</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 5-methylcytosine (5mC)</span><span data-lang="en">B. 5-methylcytosine (5mC)</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 所有 C 都會變成 T</span><span data-lang="en">C. All Cs become T</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 所有 C 都會變成 A</span><span data-lang="en">D. All Cs become A</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. 以下何者<strong>不應該</strong>在 RRBS 流程中做？</p>
+<p data-lang="en">2. Which step should <strong>NOT</strong> be performed in an RRBS pipeline?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 用 Bismark 對位</span><span data-lang="en">A. Alignment with Bismark</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 計算甲基化水平</span><span data-lang="en">B. Compute methylation levels</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 去除 PCR duplicates</span><span data-lang="en">C. Remove PCR duplicates</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. methylKit 做 DMR 分析</span><span data-lang="en">D. DMR analysis with methylKit</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">3. 你發現 bisulfite conversion rate 只有 95%，最可能造成？</p>
+<p data-lang="en">3. Your bisulfite conversion rate is only 95%. Most likely consequence?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 全 sample 甲基化水平被高估</span><span data-lang="en">A. Global methylation overestimated</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 全 sample 甲基化水平被低估</span><span data-lang="en">B. Global methylation underestimated</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 不影響甲基化結果</span><span data-lang="en">C. No effect on methylation</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 只有 promoter 區域受影響</span><span data-lang="en">D. Only promoter regions affected</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">4. 你想以最低成本研究 1000 例臨床樣本的<strong>啟動子甲基化</strong>，最推薦哪種技術？</p>
+<p data-lang="en">4. You want the most cost-effective way to study <strong>promoter methylation</strong> in 1000 clinical samples. Best choice?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. WGBS</span><span data-lang="en">A. WGBS</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. ONT 直接定序</span><span data-lang="en">B. ONT direct sequencing</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. EPIC array</span><span data-lang="en">C. EPIC array</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. ChIP-seq</span><span data-lang="en">D. ChIP-seq</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="introduction.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="表觀遺傳學概論" data-en="Introduction to Epigenetics">表觀遺傳學概論</span></a>
+<a href="methylation-array.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="甲基化晶片 (450K / EPIC / EPIC v2)" data-en="Methylation Arrays (450K / EPIC / EPIC v2)">甲基化晶片 (450K / EPIC / EPIC v2)</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+// Progress bar
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// ===== Methylation simulator =====
+const methChart=new Chart(document.getElementById('methChart'),{
+  type:'bar',
+  data:{labels:[],datasets:[{label:'Methylated reads (C)',data:[],backgroundColor:'rgba(192,57,43,0.6)'},{label:'Unmethylated reads (T)',data:[],backgroundColor:'rgba(26,107,90,0.6)'}]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,scales:{x:{stacked:true,title:{display:true,text:'Read #'}},y:{stacked:true,title:{display:true,text:'Count'},min:0,max:1}},plugins:{legend:{position:'top'}}}
+});
+function simMethylation(){
+  const L=I18n.get();
+  const truth=+document.getElementById('sliderTrue').value/100;
+  const cov=+document.getElementById('sliderCov').value;
+  document.getElementById('valTrue').textContent=(truth*100).toFixed(0)+'%';
+  document.getElementById('valCov').textContent=cov+'×';
+  const labels=[],meth=[],unmeth=[];
+  let mc=0;
+  for(let i=0;i<cov;i++){const r=Math.random()<truth?1:0;mc+=r;labels.push('R'+(i+1));meth.push(r);unmeth.push(1-r);}
+  const est=mc/cov;
+  const se=Math.sqrt(est*(1-est)/cov);
+  document.getElementById('statEst').textContent=(L==='zh'?'估計':'Est')+': '+(est*100).toFixed(1)+'%';
+  document.getElementById('statSE').textContent=(L==='zh'?'標準誤':'SE')+': ±'+(se*100).toFixed(1)+'%';
+  methChart.data.labels=labels;
+  methChart.data.datasets[0].data=meth;
+  methChart.data.datasets[1].data=unmeth;
+  methChart.update('none');
+}
+['sliderTrue','sliderCov'].forEach(id=>document.getElementById(id).addEventListener('input',simMethylation));
+document.getElementById('resampleBtn').addEventListener('click',simMethylation);
+document.addEventListener('langchange',simMethylation);
+simMethylation();
+
+// Quiz
+const QF={
+  zh:{q1_y:'5mC 不受 bisulfite 影響，PCR 後仍讀為 C；未甲基化 C 變為 T。',q1_n:'正確答案：5mC。',q2_y:'RRBS 使用 MspI 切位，reads 起點高度相同，去重會誤刪大量真實 reads。',q2_n:'正確答案：去除 PCR duplicates 不應該做。',q3_y:'未轉換的 C 會被誤判為 5mC，造成甲基化估計偏高。',q3_n:'正確答案：高估。',q4_y:'EPIC array 成本最低、可重複性高、適合大規模 cohort 研究。',q4_n:'正確答案：EPIC array。'},
+  en:{q1_y:'5mC is not affected by bisulfite and remains C after PCR; unmethylated C becomes T.',q1_n:'Correct answer: 5mC.',q2_y:'RRBS uses MspI cut sites — reads start at identical positions, so dedup removes most real reads.',q2_n:'Correct answer: do not remove duplicates.',q3_y:'Unconverted Cs are misread as 5mC, causing overestimation of methylation.',q3_n:'Correct answer: overestimated.',q4_y:'EPIC arrays are cheapest, highly reproducible, and ideal for large cohorts.',q4_n:'Correct answer: EPIC array.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

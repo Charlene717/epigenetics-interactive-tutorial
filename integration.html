@@ -1,0 +1,387 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 8: Multi-Omics Integration — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html" class="active">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 8 / 9</div>
+<h1 data-zh="多體學整合分析" data-en="Multi-Omics Integration">多體學整合分析</h1>
+<p class="subtitle" data-lang="zh">把 chromatin、methylation、TF binding、表達整合在一起——重建順式調控網絡。</p>
+<p class="subtitle" data-lang="en">Combine chromatin, methylation, TF binding, and expression — reconstruct cis-regulatory networks.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Why integrate ===== -->
+<section class="section">
+<div class="section-label" data-zh="動機" data-en="MOTIVATION">動機</h2>
+<h2 data-zh="為什麼要整合多體學？" data-en="Why integrate multiple omics?">為什麼要整合多體學？</h2>
+<div data-lang="zh">
+<p>單一表觀數據只揭示局部訊號。把多種模態組合，能回答<strong>真正生物學的問題</strong>：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>「這個 enhancer 控制哪個基因？」</strong> → ATAC + RNA + Hi-C/HiChIP。</li>
+<li><strong>「這個 TF 真正驅動哪些變化？」</strong> → ChIP-seq + ATAC-seq footprinting + RNA-seq。</li>
+<li><strong>「這個 DMR 是否影響基因表達？」</strong> → WGBS / methylation array + RNA-seq。</li>
+<li><strong>「不同細胞類型的差異是 chromatin 還是 expression 在引導？」</strong> → multiome。</li>
+<li><strong>「腫瘤的 epigenetic 重塑伴隨哪些突變？」</strong> → WGS + WGBS + ATAC + RNA。</li>
+</ul>
+</div>
+<div data-lang="en">
+<p>A single epigenetic readout reveals only local signals. Combining modalities lets us answer the <strong>real biological questions</strong>:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>"Which gene does this enhancer regulate?"</strong> → ATAC + RNA + Hi-C/HiChIP.</li>
+<li><strong>"Which TF really drives observed changes?"</strong> → ChIP-seq + ATAC-seq footprinting + RNA-seq.</li>
+<li><strong>"Does this DMR affect expression?"</strong> → WGBS / array + RNA-seq.</li>
+<li><strong>"Are cell-type differences chromatin- or expression-driven?"</strong> → multiome.</li>
+<li><strong>"What mutations accompany tumor epigenetic rewiring?"</strong> → WGS + WGBS + ATAC + RNA.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===== Section 2: ChromHMM / state segmentation ===== -->
+<section class="section">
+<div class="section-label" data-zh="狀態註釋" data-en="STATE ANNOTATION">狀態註釋</h2>
+<h2 data-zh="ChromHMM — 把基因組分成染色質狀態" data-en="ChromHMM — Segmenting the Genome into Chromatin States">ChromHMM — 把基因組分成染色質狀態</h2>
+<div data-lang="zh">
+<p>有了多個組蛋白修飾的 ChIP-seq / CUT&amp;Tag 資料後，<strong>ChromHMM</strong>（Ernst &amp; Kellis 2012）使用 <strong>multivariate hidden Markov model</strong> 學出 ~ 15–25 種「染色質狀態」(chromatin states)，把基因組分割成這些狀態的鑲嵌。</p>
+<p>常見的狀態類別：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Active TSS</strong>：H3K4me3 高 + H3K27ac 高</li>
+<li><strong>Active enhancer</strong>：H3K4me1 高 + H3K27ac 高</li>
+<li><strong>Poised enhancer</strong>：H3K4me1 高 + H3K27ac 低</li>
+<li><strong>Transcribed gene body</strong>：H3K36me3 高</li>
+<li><strong>Polycomb repressed</strong>：H3K27me3 高</li>
+<li><strong>Heterochromatin</strong>：H3K9me3 高</li>
+<li><strong>Quiescent</strong>：所有訊號都很低</li>
+</ul>
+<p>Roadmap Epigenomics Consortium 對 127 種人類細胞 / 組織做了 18-state 與 25-state 模型，公開可用。</p>
+</div>
+<div data-lang="en">
+<p>Given multiple histone-mark ChIP-seq / CUT&amp;Tag tracks, <strong>ChromHMM</strong> (Ernst &amp; Kellis 2012) uses a <strong>multivariate hidden Markov model</strong> to learn ~15–25 "chromatin states" and segment the genome accordingly.</p>
+<p>Typical state categories:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Active TSS</strong>: high H3K4me3 + H3K27ac</li>
+<li><strong>Active enhancer</strong>: high H3K4me1 + H3K27ac</li>
+<li><strong>Poised enhancer</strong>: high H3K4me1 + low H3K27ac</li>
+<li><strong>Transcribed gene body</strong>: high H3K36me3</li>
+<li><strong>Polycomb repressed</strong>: high H3K27me3</li>
+<li><strong>Heterochromatin</strong>: high H3K9me3</li>
+<li><strong>Quiescent</strong>: all signals low</li>
+</ul>
+<p>The Roadmap Epigenomics Consortium provides 18-state and 25-state ChromHMM models for 127 human cell types / tissues, publicly available.</p>
+</div>
+
+<div class="callout tip"><span class="callout-icon">📚</span><div>
+<span data-lang="zh"><strong>ChromHMM 替代方案：</strong>同類工具還有 <strong>Segway</strong>（基於 DBN 而非 HMM）、<strong>SCREEN / cCRE</strong>（ENCODE 新版規約，提供 1M+ 候選 cis-regulatory elements）。</span>
+<span data-lang="en"><strong>ChromHMM alternatives:</strong> <strong>Segway</strong> (dynamic Bayesian network instead of HMM), <strong>SCREEN / cCRE</strong> (the new ENCODE scheme providing 1M+ candidate cis-regulatory elements).</span>
+</div></div>
+</section>
+
+<!-- ===== Section 3: Enhancer-gene linking ===== -->
+<section class="section">
+<div class="section-label" data-zh="Enhancer-gene linking" data-en="ENHANCER-GENE LINKING">Enhancer-gene linking</h2>
+<h2 data-zh="找出 enhancer 與 target gene 的對應" data-en="Linking Enhancers to Target Genes">找出 enhancer 與 target gene 的對應</h2>
+<div data-lang="zh"><p>大部分人類基因有多個 enhancer，且 enhancer 與 promoter 距離可達 1 Mb。三大主流策略：</p></div>
+<div data-lang="en"><p>Most human genes have multiple enhancers, often up to 1 Mb away. Three major strategies:</p></div>
+
+<div class="card-grid cols-3">
+<div class="card"><h4>📍 <span data-zh="① 最近基因 (nearest TSS)" data-en="① Nearest TSS">① 最近基因</span></h4>
+<div data-lang="zh"><p>最簡單也最常用：把每個 peak 連到最近的 TSS。<br><strong>優：</strong>無需額外數據。<br><strong>缺：</strong>~30% 的 enhancer 並不調控最近基因。GREAT 工具就是基於此邏輯但允許多基因。</p></div>
+<div data-lang="en"><p>Simplest and most common: link each peak to the nearest TSS.<br><strong>Pro:</strong> needs no extra data.<br><strong>Con:</strong> ~30% of enhancers don't regulate the nearest gene. GREAT uses this logic with multi-gene support.</p></div>
+</div>
+<div class="card"><h4>📊 <span data-zh="② Co-activity (cis-coaccessibility)" data-en="② Co-activity (cis-coaccessibility)">② Co-activity</span></h4>
+<div data-lang="zh"><p>在跨樣本 / 跨單細胞中，計算 ATAC peak 與基因 RNA / activity 的相關性。<strong>Cicero / ArchR peak2gene / SCENIC+</strong> 都採此策略，可基於同細胞或群體層級。</p></div>
+<div data-lang="en"><p>Compute correlation between ATAC peak signal and gene RNA / activity across samples or single cells. <strong>Cicero / ArchR peak2gene / SCENIC+</strong> use this strategy, at single-cell or pseudobulk level.</p></div>
+</div>
+<div class="card"><h4>🌐 <span data-zh="③ 3D 接觸 (Hi-C / HiChIP)" data-en="③ 3D contacts (Hi-C / HiChIP)">③ 3D 接觸</span></h4>
+<div data-lang="zh"><p>真正的 enhancer-promoter loops 必須通過 3D 物理接觸驗證。<strong>HiChIP / Capture Hi-C / Micro-C</strong> 提供高解析度的 looping 資料；<strong>ABC model</strong> (Activity-by-Contact) 結合 ATAC + Hi-C 預測 enhancer 影響力。</p></div>
+<div data-lang="en"><p>True enhancer–promoter loops require 3D physical contact evidence. <strong>HiChIP / Capture Hi-C / Micro-C</strong> provide high-resolution looping; the <strong>ABC model</strong> (Activity-by-Contact) combines ATAC + Hi-C to predict enhancer impact.</p></div>
+</div>
+</div>
+
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-lang="zh"><strong>最佳實踐：</strong>整合 3 種證據（最近基因 + co-activity correlation + 3D contact），三方支持的 enhancer-gene link 才是可信目標。Engreitz lab 的 <strong>ABC model</strong> 是目前最廣使用的整合模型。</span>
+<span data-lang="en"><strong>Best practice:</strong> integrate all three lines of evidence (nearest gene + co-activity correlation + 3D contact). Links supported by all three are most credible. The Engreitz lab's <strong>ABC model</strong> is the most widely used integrative framework.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Cross-omics correlations ===== -->
+<section class="section">
+<div class="section-label" data-zh="整合策略" data-en="INTEGRATION STRATEGIES">整合策略</h2>
+<h2 data-zh="跨體學整合的常見策略" data-en="Common Cross-Omics Integration Strategies">跨體學整合的常見策略</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>📐 <span data-zh="① 共享 latent space" data-en="① Shared latent space">① 共享 latent space</span></h4>
+<div data-lang="zh"><p>把不同 modality 對到同一個低維空間。代表工具：<br>
+• <strong>MOFA+</strong>（Multi-Omics Factor Analysis）<br>
+• <strong>WNN / Seurat WNN</strong>（Weighted Nearest Neighbor）<br>
+• <strong>scglue</strong>（深度學習對齊）<br>
+• <strong>totalVI / MultiVI</strong>（VAE 多模態）</p></div>
+<div data-lang="en"><p>Project different modalities into a shared low-dim space. Tools:<br>
+• <strong>MOFA+</strong> (Multi-Omics Factor Analysis)<br>
+• <strong>WNN / Seurat WNN</strong> (Weighted Nearest Neighbor)<br>
+• <strong>scglue</strong> (deep-learning alignment)<br>
+• <strong>totalVI / MultiVI</strong> (VAE-based multimodal)</p></div>
+</div>
+
+<div class="card"><h4>🔄 <span data-zh="② Anchor-based 轉移" data-en="② Anchor-based transfer">② Anchor-based 轉移</span></h4>
+<div data-lang="zh"><p>找出兩個 dataset 間的「相互最近鄰」對 (anchors)，再校正。代表：<br>
+• <strong>Seurat FindIntegrationAnchors</strong>（最廣用）<br>
+• <strong>Harmony</strong>（速度快、scalable）<br>
+• <strong>scANVI / Symphony</strong>（label-aware）</p></div>
+<div data-lang="en"><p>Find mutual nearest neighbors between datasets as anchors, then correct. Tools:<br>
+• <strong>Seurat FindIntegrationAnchors</strong> (most popular)<br>
+• <strong>Harmony</strong> (fast, scalable)<br>
+• <strong>scANVI / Symphony</strong> (label-aware)</p></div>
+</div>
+
+<div class="card"><h4>🎯 <span data-zh="③ Regulatory network reconstruction" data-en="③ Regulatory network reconstruction">③ 調控網路重建</span></h4>
+<div data-lang="zh"><p>結合 TF binding (ChIP / ATAC footprinting) + 表達 + 3D 接觸推斷完整 TF → enhancer → gene 網絡。<br>
+• <strong>SCENIC / SCENIC+</strong>（最廣用，scRNA + scATAC）<br>
+• <strong>CellOracle</strong>（含 perturbation 預測）<br>
+• <strong>Pando</strong>（基因網絡）</p></div>
+<div data-lang="en"><p>Combine TF binding (ChIP / ATAC footprinting) + expression + 3D contacts to infer full TF → enhancer → gene networks.<br>
+• <strong>SCENIC / SCENIC+</strong> (most popular for scRNA + scATAC)<br>
+• <strong>CellOracle</strong> (with perturbation prediction)<br>
+• <strong>Pando</strong> (gene network)</p></div>
+</div>
+
+<div class="card"><h4>⚖️ <span data-zh="④ Differential analysis 對齊" data-en="④ Differential analysis alignment">④ 差異分析對齊</span></h4>
+<div data-lang="zh"><p>不直接整合矩陣，而是<strong>分別做差異分析後合併</strong>。例：<br>
+• DMR (WGBS) ∩ DAR (ATAC) ∩ DEG (RNA) → 三方一致的位點。<br>
+• 用 <strong>annotatr / regioneR</strong> 評估重疊顯著性（Permutation test）。</p></div>
+<div data-lang="en"><p>Don't merge matrices — instead, <strong>run differential analysis separately, then overlap</strong>. e.g.:<br>
+• DMR (WGBS) ∩ DAR (ATAC) ∩ DEG (RNA) → triple-consistent loci.<br>
+• Assess overlap significance via permutation test (<strong>annotatr / regioneR</strong>).</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 5: Decision Tree ===== -->
+<section class="section">
+<div class="section-label" data-zh="決策引導" data-en="DECISION">決策引導</h2>
+<h2 data-zh="該怎麼整合？" data-en="How should I integrate?">該怎麼整合？</h2>
+
+<div class="decision-tree">
+<h4>🌳 <span data-zh="多體學整合決策樹" data-en="Multi-Omics Integration Decision Tree">多體學整合決策樹</span></h4>
+<div data-lang="zh">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>數據來自<strong>同細胞</strong>嗎（multiome / Paired-Tag）？<span class="dt-arrow">→</span> 用 <strong>WNN</strong>（Seurat）或 <strong>MultiVI</strong> 做 joint embedding。</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>數據來自<strong>不同細胞但相同 condition</strong>？<span class="dt-arrow">→</span> 用 <strong>Seurat anchors</strong> 或 <strong>scglue</strong> 對齊。</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>只想<strong>找重疊區域</strong>？<span class="dt-arrow">→</span> 分別找 DMR / DAR / DEG，用 <strong>bedtools intersect</strong> + <strong>regioneR permutation test</strong>。</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>想推斷<strong>調控網絡</strong>？<span class="dt-arrow">→</span> <strong>SCENIC+</strong>（scRNA + scATAC）或 <strong>CellOracle</strong>（含擾動模擬）。</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>想找<strong>共同變異的 factor</strong>？<span class="dt-arrow">→</span> <strong>MOFA+</strong>（線性 factor model，可解釋哪個 factor 解釋哪種變異）。</div></div>
+<div class="dt-node"><span class="dt-q">Q6:</span><div>想做 enhancer-gene linking？<span class="dt-arrow">→</span> 結合 ATAC + RNA + Hi-C/HiChIP，用 <strong>ABC model</strong> 或 <strong>SCENIC+</strong>。</div></div>
+</div>
+<div data-lang="en">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>Same-cell measurement (multiome / Paired-Tag)? <span class="dt-arrow">→</span> Use <strong>WNN</strong> (Seurat) or <strong>MultiVI</strong> for joint embedding.</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>Different cells but same condition? <span class="dt-arrow">→</span> Use <strong>Seurat anchors</strong> or <strong>scglue</strong>.</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>Just want overlapping regions? <span class="dt-arrow">→</span> Find DMR / DAR / DEG separately, then <strong>bedtools intersect</strong> + <strong>regioneR permutation test</strong>.</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>Want to infer regulatory networks? <span class="dt-arrow">→</span> <strong>SCENIC+</strong> (scRNA + scATAC) or <strong>CellOracle</strong> (with perturbation).</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>Want factors that co-vary across modalities? <span class="dt-arrow">→</span> <strong>MOFA+</strong> (linear factor model with interpretable factor-modality contributions).</div></div>
+<div class="dt-node"><span class="dt-q">Q6:</span><div>Need enhancer-gene linking? <span class="dt-arrow">→</span> Combine ATAC + RNA + Hi-C/HiChIP via <strong>ABC model</strong> or <strong>SCENIC+</strong>.</div></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="ChromHMM + Multimodal 整合範例" data-en="ChromHMM + Multimodal Integration Examples">ChromHMM + Multimodal 整合範例</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / ChromHMM</button><button class="code-tab-btn" onclick="switchTab(this,'r1')">R / MOFA + WNN</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / SCENIC+</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. Prepare binarized signal matrices for each histone mark</span>
+java -mx4000M -jar ChromHMM.jar BinarizeBam \
+    CHROMSIZES/hg38.txt \
+    bam_dir/ cellmarkfiletable.txt binarized_data/
+
+<span class="comment"># 2. Learn the model with K states (try K=15, 18, 25 for robustness)</span>
+java -mx8000M -jar ChromHMM.jar LearnModel \
+    -p <span class="num">8</span> -l CHROMSIZES/hg38.txt \
+    binarized_data/ model_15state/ <span class="num">15</span> hg38
+
+<span class="comment"># 3. Output: per-cell-type segmentation BED files + emission heatmap</span>
+<span class="comment"># Each line = chrom, start, end, state_label (E1 = TSS, E5 = enhancer, etc.)</span>
+
+<span class="comment"># 4. Annotate genome to states + use as reference for other analyses</span>
+bedtools intersect -a DMR.bed -b cellA_15_dense.bed -wa -wb &gt; DMR_with_states.bed</pre></div>
+
+<div class="code-tab-content" id="r1"><pre><span class="comment"># MOFA+ for multi-omics factor analysis</span>
+<span class="func">library</span>(MOFA2)
+
+mofa &lt;- <span class="func">create_mofa</span>(<span class="func">list</span>(
+  RNA  = rna_count_matrix,        <span class="comment"># gene × sample</span>
+  ATAC = atac_count_matrix,       <span class="comment"># peak × sample</span>
+  METH = meth_beta_matrix         <span class="comment"># CpG × sample</span>
+))
+data_opts &lt;- <span class="func">get_default_data_options</span>(mofa)
+model_opts &lt;- <span class="func">get_default_model_options</span>(mofa); model_opts$num_factors &lt;- <span class="num">15</span>
+train_opts &lt;- <span class="func">get_default_training_options</span>(mofa); train_opts$convergence_mode &lt;- <span class="str">"slow"</span>
+mofa &lt;- <span class="func">prepare_mofa</span>(mofa, data_opts, model_opts, train_opts)
+mofa &lt;- <span class="func">run_mofa</span>(mofa, outfile=<span class="str">"mofa.hdf5"</span>)
+
+<span class="func">plot_variance_explained</span>(mofa)
+<span class="func">plot_factor</span>(mofa, factor = <span class="num">1</span>:<span class="num">3</span>, color_by = <span class="str">"condition"</span>)
+
+<span class="comment"># =================================================================</span>
+<span class="comment"># Seurat WNN — joint embedding of paired scRNA + scATAC (10x Multiome)</span>
+<span class="comment"># =================================================================</span>
+<span class="func">library</span>(Seurat); <span class="func">library</span>(Signac)
+
+obj[[<span class="str">"percent.mt"</span>]] &lt;- <span class="func">PercentageFeatureSet</span>(obj, pattern = <span class="str">"^MT-"</span>, assay=<span class="str">"RNA"</span>)
+<span class="func">DefaultAssay</span>(obj) &lt;- <span class="str">"RNA"</span>
+obj &lt;- <span class="func">SCTransform</span>(obj) %&gt;% <span class="func">RunPCA</span>()
+<span class="func">DefaultAssay</span>(obj) &lt;- <span class="str">"peaks"</span>
+obj &lt;- <span class="func">RunTFIDF</span>(obj) %&gt;% <span class="func">FindTopFeatures</span>() %&gt;% <span class="func">RunSVD</span>()
+
+<span class="comment"># Weighted Nearest Neighbor — joint UMAP</span>
+obj &lt;- <span class="func">FindMultiModalNeighbors</span>(obj, reduction.list = <span class="func">list</span>(<span class="str">"pca"</span>,<span class="str">"lsi"</span>),
+                                dims.list = <span class="func">list</span>(<span class="num">1</span>:<span class="num">30</span>, <span class="num">2</span>:<span class="num">30</span>))
+obj &lt;- <span class="func">RunUMAP</span>(obj, nn.name=<span class="str">"weighted.nn"</span>, reduction.name=<span class="str">"wnn.umap"</span>)
+obj &lt;- <span class="func">FindClusters</span>(obj, graph.name=<span class="str">"wsnn"</span>, algorithm=<span class="num">3</span>)
+<span class="func">DimPlot</span>(obj, reduction=<span class="str">"wnn.umap"</span>, label=<span class="kw">TRUE</span>)
+
+<span class="comment"># Peak-to-gene linkage (cross-cell correlation)</span>
+<span class="func">DefaultAssay</span>(obj) &lt;- <span class="str">"peaks"</span>
+obj &lt;- <span class="func">RegionStats</span>(obj, genome = BSgenome.Hsapiens.UCSC.hg38)
+obj &lt;- <span class="func">LinkPeaks</span>(obj, peak.assay=<span class="str">"peaks"</span>, expression.assay=<span class="str">"SCT"</span>,
+                  genes.use=<span class="func">c</span>(<span class="str">"GATA1"</span>,<span class="str">"GATA2"</span>,<span class="str">"FOS"</span>))</pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> scenicplus
+<span class="kw">from</span> scenicplus.scenicplus_class <span class="kw">import</span> create_SCENICPLUS_object
+<span class="kw">import</span> mudata <span class="kw">as</span> mu
+
+<span class="comment"># 1. Load paired scRNA + scATAC AnnData</span>
+mdata = mu.read_h5mu(<span class="str">"multiome.h5mu"</span>)
+rna_adata = mdata[<span class="str">"rna"</span>]; atac_adata = mdata[<span class="str">"atac"</span>]
+
+<span class="comment"># 2. Pre-process: define cistromes + topics from cisTopic</span>
+<span class="kw">from</span> pycistopic.cistopic_class <span class="kw">import</span> create_cistopic_object_from_fragments
+cisTopic_obj = create_cistopic_object_from_fragments(
+    path_to_fragments=<span class="str">"fragments.tsv.gz"</span>,
+    path_to_regions=<span class="str">"consensus_peaks.bed"</span>,
+    project=<span class="str">"my_project"</span>
+)
+cisTopic_obj.run_cgs_models(n_topics=[<span class="num">5</span>,<span class="num">10</span>,<span class="num">15</span>,<span class="num">20</span>,<span class="num">25</span>], n_iter=<span class="num">500</span>)
+
+<span class="comment"># 3. Run SCENIC+ — builds regulators (TF → eRegulon: enhancer + target gene)</span>
+scplus_obj = create_SCENICPLUS_object(
+    GEX_anndata=rna_adata,
+    cisTopic_obj=cisTopic_obj,
+    menr=<span class="str">"motif_enrichment.pkl"</span>,
+    bc_transform_func=<span class="kw">lambda</span> x: x
+)
+scenicplus.run_scenicplus(scplus_obj=scplus_obj, n_cpu=<span class="num">8</span>)
+
+<span class="comment"># Result: eRegulons (TF + target enhancers + target genes), AUC scores per cell</span>
+<span class="comment"># Use eRegulons to define regulatory programs distinguishing cell types / states</span>
+scenicplus.export_to_loom(scplus_obj, signature_key=<span class="str">"Gene_based"</span>, out_fname=<span class="str">"out.loom"</span>)</pre></div>
+</div>
+</section>
+
+<!-- ===== Section 7: Real-world examples ===== -->
+<section class="section">
+<div class="section-label" data-zh="實戰範例" data-en="REAL-WORLD EXAMPLES">實戰範例</h2>
+<h2 data-zh="多體學整合的經典案例" data-en="Classic Multi-Omics Examples">多體學整合的經典案例</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>🧠 <span data-zh="① Roadmap Epigenomics" data-en="① Roadmap Epigenomics">① Roadmap Epigenomics</span></h4>
+<div data-lang="zh"><p>127 種人類組織 / 細胞，整合 H3K4me3、H3K27ac、H3K27me3、H3K9me3、H3K36me3、H3K4me1、DNase + WGBS。ChromHMM 15/18/25-state 模型成為後續研究的 reference。</p></div>
+<div data-lang="en"><p>127 human tissues/cells with H3K4me3, H3K27ac, H3K27me3, H3K9me3, H3K36me3, H3K4me1, DNase + WGBS. ChromHMM 15/18/25-state models are the reference for downstream studies.</p></div>
+</div>
+
+<div class="card"><h4>🌐 <span data-zh="② ENCODE Phase 4 + cCRE" data-en="② ENCODE Phase 4 + cCRE">② ENCODE Phase 4 + cCRE</span></h4>
+<div data-lang="zh"><p>1M+ candidate cis-Regulatory Elements，整合 DNase + H3K27ac + CTCF + ChIP-seq，提供標準化 catalog（SCREEN）。臨床基因組分析常用為功能註釋 reference。</p></div>
+<div data-lang="en"><p>1M+ candidate cis-Regulatory Elements integrating DNase + H3K27ac + CTCF + ChIP-seq, provides standardized catalog (SCREEN). Common annotation reference in clinical genomics.</p></div>
+</div>
+
+<div class="card"><h4>🩸 <span data-zh="③ HuBMAP / Human Cell Atlas" data-en="③ HuBMAP / Human Cell Atlas">③ HuBMAP / HCA</span></h4>
+<div data-lang="zh"><p>單細胞 multiome (RNA + ATAC) 對 30+ 人類器官的圖譜。整合 SCENIC+ 推斷各細胞類型的調控網路。</p></div>
+<div data-lang="en"><p>Single-cell multiome (RNA + ATAC) atlas across 30+ human organs. SCENIC+ integration to infer cell-type regulatory networks.</p></div>
+</div>
+
+<div class="card"><h4>🎗️ <span data-zh="④ TCGA Pan-Cancer Epigenome" data-en="④ TCGA Pan-Cancer Epigenome">④ TCGA Pan-Cancer</span></h4>
+<div data-lang="zh"><p>33 種癌型，整合 WGBS / EPIC array + RNA + WGS + ATAC（部分），系統性刻劃 epigenetic 重塑與遺傳變異的關係，定義 CIMP 等亞型。</p></div>
+<div data-lang="en"><p>33 cancer types integrating WGBS / EPIC array + RNA + WGS + ATAC, systematically mapping epigenetic rewiring vs genetic alterations, defining subtypes like CIMP.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 8: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. ChromHMM 的數學模型是？</p>
+<p data-lang="en">1. ChromHMM's mathematical model is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. Random forest</span><span data-lang="en">A. Random forest</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. Multivariate hidden Markov model (HMM)</span><span data-lang="en">B. Multivariate hidden Markov model (HMM)</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. UMAP + Leiden</span><span data-lang="en">C. UMAP + Leiden</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. PCA</span><span data-lang="en">D. PCA</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. ABC model (Activity-by-Contact) 用來預測？</p>
+<p data-lang="en">2. The ABC model (Activity-by-Contact) predicts?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 細胞類型</span><span data-lang="en">A. Cell type</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 蛋白結構</span><span data-lang="en">B. Protein structure</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Enhancer 對特定基因的影響力</span><span data-lang="en">C. Enhancer effect on specific genes</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. SNP 致病性</span><span data-lang="en">D. SNP pathogenicity</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">3. 你有 10x Multiome 數據（同細胞 RNA + ATAC），joint embedding 最推薦工具？</p>
+<p data-lang="en">3. For 10x Multiome data (same-cell RNA + ATAC), the recommended joint embedding tool is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. Seurat WNN 或 MultiVI</span><span data-lang="en">A. Seurat WNN or MultiVI</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. ChromHMM</span><span data-lang="en">B. ChromHMM</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. methylKit</span><span data-lang="en">C. methylKit</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. DiffBind</span><span data-lang="en">D. DiffBind</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">4. 同時想分析 DMR、DAR、DEG 的重疊顯著性，最適合的方法？</p>
+<p data-lang="en">4. To assess significance of DMR ∩ DAR ∩ DEG overlap, the best method is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 直接看交集數量</span><span data-lang="en">A. Just count the intersection</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. T-test</span><span data-lang="en">B. T-test</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Permutation test（如 regioneR、LOLA）</span><span data-lang="en">C. Permutation test (e.g., regioneR, LOLA)</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. PCA</span><span data-lang="en">D. PCA</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="single-cell.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="單細胞表觀基因組學" data-en="Single-Cell Epigenomics">單細胞表觀基因組學</span></a>
+<a href="references.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="參考文獻與資源" data-en="References &amp;amp; Resources">參考文獻與資源</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// Quiz
+const QF={
+  zh:{q1_y:'ChromHMM 是 multivariate HMM，假設染色質沿基因組為一序列隱藏狀態。',q1_n:'正確答案：HMM。',q2_y:'ABC model 結合 enhancer activity 與 3D contact 預測 enhancer 對基因的影響力。',q2_n:'正確答案：enhancer-gene 影響力。',q3_y:'WNN / MultiVI 專為 paired multimodal data 設計，能整合不同模態的近鄰圖。',q3_n:'正確答案：Seurat WNN / MultiVI。',q4_y:'Permutation test (regioneR) 隨機打亂 region 位置，量化交集是否顯著高於隨機。',q4_n:'正確答案：Permutation test。'},
+  en:{q1_y:'ChromHMM is a multivariate HMM, modeling chromatin along the genome as a sequence of hidden states.',q1_n:'Correct answer: HMM.',q2_y:'ABC model combines enhancer activity + 3D contact to predict enhancer impact on a gene.',q2_n:'Correct answer: enhancer-gene impact.',q3_y:'WNN / MultiVI are designed for paired multimodal data, integrating neighborhood graphs from different modalities.',q3_n:'Correct answer: Seurat WNN / MultiVI.',q4_y:'Permutation tests (regioneR) shuffle region locations to quantify whether intersection is more significant than random.',q4_n:'Correct answer: permutation test.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

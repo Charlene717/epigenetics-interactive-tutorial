@@ -1,0 +1,414 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 3: ChIP-seq — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html" class="active">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 3 / 9</div>
+<h1 data-zh="ChIP-seq" data-en="ChIP-seq">ChIP-seq</h1>
+<p class="subtitle" data-lang="zh">用抗體釣出蛋白—DNA 複合體，定序找出蛋白在基因組上的結合位點。</p>
+<p class="subtitle" data-lang="en">Use antibodies to pull down protein–DNA complexes, then sequence to map binding sites genome-wide.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: What is ChIP-seq ===== -->
+<section class="section">
+<div class="section-label" data-zh="基本原理" data-en="PRINCIPLES">基本原理</h2>
+<h2 data-zh="ChIP-seq 是什麼？" data-en="What is ChIP-seq?">ChIP-seq 是什麼？</h2>
+<div data-lang="zh">
+<p><strong>ChIP-seq (Chromatin Immunoprecipitation sequencing)</strong> 結合<strong>染色質免疫沉澱</strong>與<strong>次世代定序</strong>，能夠在全基因組層級定位特定蛋白（如 transcription factor、組蛋白修飾）的 DNA 結合位點。</p>
+<p>標準實驗流程：</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>固定 (Crosslinking)</strong>：以 1% 甲醛短暫處理細胞，將蛋白-DNA 共價交聯（TF ChIP 必需；histone ChIP 可選 native）。</li>
+<li><strong>染色質片段化</strong>：超音波 (sonication) 或 MNase 切成 200–500 bp 片段。</li>
+<li><strong>免疫沉澱 (IP)</strong>：以抗體 + 磁珠抓出目標蛋白-DNA 複合體。</li>
+<li><strong>反交聯 + 純化 DNA</strong>：65 °C 過夜，再 RNase / Proteinase K 消化。</li>
+<li><strong>建庫 + NGS 定序</strong>：通常 30M reads/sample 起跳（broad peak 需 50M+）。</li>
+</ol>
+</div>
+<div data-lang="en">
+<p><strong>ChIP-seq (Chromatin Immunoprecipitation sequencing)</strong> combines <strong>chromatin immunoprecipitation</strong> with <strong>NGS</strong> to map binding sites of a target protein (transcription factor, histone modification) genome-wide.</p>
+<p>Standard workflow:</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Crosslinking</strong>: briefly treat cells with 1% formaldehyde (required for TF ChIP; optional for histone ChIP = "native").</li>
+<li><strong>Chromatin fragmentation</strong>: sonication or MNase → 200–500 bp fragments.</li>
+<li><strong>Immunoprecipitation (IP)</strong>: antibody + magnetic beads to pull down protein–DNA complexes.</li>
+<li><strong>Reverse crosslink + purify DNA</strong>: 65 °C overnight, then RNase / Proteinase K.</li>
+<li><strong>Library prep + NGS</strong>: typically ≥ 30M reads/sample (≥ 50M for broad peaks).</li>
+</ol>
+</div>
+<div class="callout tip"><span class="callout-icon">💡</span><div>
+<span data-lang="zh"><strong>關鍵成功因素：抗體！</strong>ChIP-seq 結果好壞 70% 來自抗體。請務必選擇 <strong>ChIP-validated</strong> 級別的抗體（Cell Signaling、Active Motif、Diagenode 均有專門 ChIP-grade 線），並查閱 <a href="https://www.encodeproject.org/antibodies/">ENCODE antibody portal</a> 確認該抗體有 ChIP 認證。</span>
+<span data-lang="en"><strong>Key success factor: the antibody!</strong> 70% of ChIP-seq quality comes from the antibody. Always use <strong>ChIP-validated</strong> antibodies (Cell Signaling, Active Motif, Diagenode have dedicated ChIP-grade lines), and check the <a href="https://www.encodeproject.org/antibodies/">ENCODE antibody portal</a> for ChIP certification.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 2: Peak Shape ===== -->
+<section class="section">
+<div class="section-label" data-zh="peak 形狀" data-en="PEAK SHAPES">peak 形狀</h2>
+<h2 data-zh="Narrow vs Broad peak — 為何要區分？" data-en="Narrow vs Broad peak — why it matters?">Narrow vs Broad peak — 為何要區分？</h2>
+<div data-lang="zh"><p>不同蛋白在基因組上的結合模式天差地遠——選錯 peak caller 模式會大幅降低敏感度。</p></div>
+<div data-lang="en"><p>Different proteins display vastly different binding patterns — choosing the wrong peak caller mode dramatically hurts sensitivity.</p></div>
+
+<div class="diagram-box">
+<svg viewBox="0 0 640 220" xmlns="http://www.w3.org/2000/svg">
+  <!-- Narrow peak -->
+  <text x="20" y="30" font-family="DM Sans" font-size="14" font-weight="700" fill="#1a6b5a">Narrow peak</text>
+  <text x="20" y="50" font-family="DM Sans" font-size="11" fill="#888">TF, H3K4me3, H3K27ac — sharp, ~200 bp</text>
+  <path d="M20,110 L100,110 L130,55 L140,55 L170,110 L320,110" stroke="#1a6b5a" stroke-width="2.5" fill="rgba(26,107,90,0.18)"/>
+  <line x1="20" y1="110" x2="320" y2="110" stroke="#888" stroke-width="1"/>
+  <!-- Broad peak -->
+  <text x="360" y="30" font-family="DM Sans" font-size="14" font-weight="700" fill="#c0392b">Broad peak</text>
+  <text x="360" y="50" font-family="DM Sans" font-size="11" fill="#888">H3K27me3, H3K9me3, H3K36me3 — diffuse, 10–100 kb</text>
+  <path d="M360,110 L390,90 L420,75 L470,68 L530,70 L580,85 L620,110" stroke="#c0392b" stroke-width="2.5" fill="rgba(192,57,43,0.18)"/>
+  <line x1="360" y1="110" x2="620" y2="110" stroke="#888" stroke-width="1"/>
+  <!-- Axis label -->
+  <text x="170" y="200" font-family="DM Sans" font-size="11" text-anchor="middle" fill="#555">Genomic position</text>
+  <text x="490" y="200" font-family="DM Sans" font-size="11" text-anchor="middle" fill="#555">Genomic position</text>
+</svg>
+<div class="diagram-caption" data-zh="圖：sharp narrow peak vs broad diffuse peak 的訊號形狀差異。" data-en="Diagram: sharp narrow vs broad diffuse peak shapes."></div>
+</div>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>📍 <span data-zh="Narrow peak (尖峰)" data-en="Narrow peak">Narrow peak</span></h4>
+<div data-lang="zh">
+<p><strong>典型範例：</strong>TF (CTCF, MYC)、H3K4me3、H3K27ac、開放染色質。</p>
+<p><strong>形狀：</strong>~200–500 bp 的清楚單峰，訊噪比高。<br><strong>Peak caller：</strong>MACS2/3 預設模式 <code>--nomodel --shift 0 --extsize 200</code> 或自動 model。</p>
+</div>
+<div data-lang="en">
+<p><strong>Examples:</strong> TFs (CTCF, MYC), H3K4me3, H3K27ac, open chromatin.</p>
+<p><strong>Shape:</strong> ~200–500 bp clean single peak, high signal-to-noise.<br><strong>Peak caller:</strong> MACS2/3 default (or <code>--nomodel --shift 0 --extsize 200</code>).</p>
+</div>
+</div>
+<div class="card"><h4>🌫️ <span data-zh="Broad peak (寬峰)" data-en="Broad peak">Broad peak</span></h4>
+<div data-lang="zh">
+<p><strong>典型範例：</strong>H3K27me3、H3K9me3、H3K36me3、H4K20me3。</p>
+<p><strong>形狀：</strong>10 kb 到 100 kb 的瀰漫訊號，訊噪比低。<br><strong>Peak caller：</strong>MACS2/3 加 <code>--broad --broad-cutoff 0.1</code>；或專門工具 <strong>SICER2</strong>、<strong>epic2</strong>、<strong>RSEG</strong>。</p>
+</div>
+<div data-lang="en">
+<p><strong>Examples:</strong> H3K27me3, H3K9me3, H3K36me3, H4K20me3.</p>
+<p><strong>Shape:</strong> diffuse 10 kb to 100 kb signal, low signal-to-noise.<br><strong>Peak caller:</strong> MACS2/3 with <code>--broad --broad-cutoff 0.1</code>; or dedicated tools <strong>SICER2</strong>, <strong>epic2</strong>, <strong>RSEG</strong>.</p>
+</div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 3: Interactive — Coverage Track ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動模擬" data-en="INTERACTIVE">互動模擬</h2>
+<h2 data-zh="ChIP-seq 訊號模擬器" data-en="ChIP-seq Signal Simulator">ChIP-seq 訊號模擬器</h2>
+<div data-lang="zh"><p>切換不同蛋白類型，觀察模擬的 IP 訊號 vs Input control 訊號。學習如何用 input 校正後的「相對訊號 (log2 fold change)」找出真實 peak。</p></div>
+<div data-lang="en"><p>Switch between protein types and observe simulated IP vs Input control signals. Learn how input-normalized "log2 fold change" reveals true peaks.</p></div>
+<div class="interactive-panel">
+  <div class="toggle-row" id="chipToggle">
+    <button class="toggle-btn active" data-mode="narrow">TF / H3K4me3 (narrow)</button>
+    <button class="toggle-btn" data-mode="broad">H3K27me3 (broad)</button>
+    <button class="toggle-btn" data-mode="noisy">Noisy / low-quality</button>
+  </div>
+  <div class="slider-group"><label><span data-zh="訊號閾值 (-log10 q)" data-en="Signal threshold (-log10 q)">訊號閾值</span> <span id="valThresh">3</span></label><input type="range" id="sliderThresh" min="1" max="10" value="3" step="1"></div>
+  <div class="sim-stats">
+    <span class="sim-stat pass" id="statPeaks">—</span>
+    <span class="sim-stat fail" id="statFRiP">—</span>
+  </div>
+  <div class="chart-container"><canvas id="chipChart"></canvas></div>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;" data-lang="zh">綠色 = IP 訊號，灰色 = Input control，紅色虛線 = peak 閾值。</p>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;" data-lang="en">Green = IP signal, gray = Input control, red dashed = peak threshold.</p>
+</div>
+</section>
+
+<!-- ===== Section 4: Pipeline ===== -->
+<section class="section">
+<div class="section-label" data-zh="分析流程" data-en="PIPELINE">分析流程</h2>
+<h2 data-zh="ChIP-seq 標準分析流程" data-en="Standard ChIP-seq Pipeline">ChIP-seq 標準分析流程</h2>
+
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① QC + Trimming" data-en="① QC + trimming">① QC + Trimming</h4>
+<div data-lang="zh"><p><strong>FastQC</strong> 檢查；<strong>Trim Galore / fastp</strong> 去除接頭與低品質 read。</p></div>
+<div data-lang="en"><p><strong>FastQC</strong> for QC; <strong>Trim Galore / fastp</strong> to remove adapters and low-quality reads.</p></div>
+</div>
+<div class="workflow-step" data-step="2"><h4 data-zh="② Alignment" data-en="② Alignment">② Alignment</h4>
+<div data-lang="zh"><p><strong>BWA-MEM</strong>（最常用）或 <strong>Bowtie2</strong> 對 reference genome 對位。建議使用 <strong>ENCODE blacklist</strong>（github 上的 ENCFF356LFX 等）<strong>排除</strong>已知問題區域（centromere、telomere、衛星重複），可大幅降低假陽性。</p></div>
+<div data-lang="en"><p><strong>BWA-MEM</strong> (most common) or <strong>Bowtie2</strong>. Strongly recommended to use the <strong>ENCODE blacklist</strong> (e.g., ENCFF356LFX) to <strong>exclude</strong> problematic regions (centromeres, telomeres, satellite repeats) — drastically cuts false positives.</p></div>
+</div>
+<div class="workflow-step" data-step="3"><h4 data-zh="③ 去重 + filter" data-en="③ Dedup + filter">③ 去重 + filter</h4>
+<div data-lang="zh"><p><code>Picard MarkDuplicates</code> 去除 PCR duplicates；篩選 MAPQ ≥ 30、移除 chrM / blacklist regions。</p></div>
+<div data-lang="en"><p><code>Picard MarkDuplicates</code> for PCR dedup; filter MAPQ ≥ 30; remove chrM / blacklist regions.</p></div>
+</div>
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Peak calling" data-en="④ Peak calling">④ Peak calling</h4>
+<div data-lang="zh"><p><strong>MACS2 / MACS3</strong>（最廣泛使用）：narrow 用 <code>callpeak -f BAMPE -g hs -q 0.05</code>；broad 加 <code>--broad --broad-cutoff 0.1</code>。<strong>務必同時跑 input control</strong> 以校正 ChIP 偏差。</p></div>
+<div data-lang="en"><p><strong>MACS2 / MACS3</strong> (most widely used): narrow → <code>callpeak -f BAMPE -g hs -q 0.05</code>; broad → add <code>--broad --broad-cutoff 0.1</code>. <strong>Always run with input control</strong> to correct ChIP bias.</p></div>
+</div>
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ Reproducibility — IDR" data-en="⑤ Reproducibility — IDR">⑤ Reproducibility — IDR</h4>
+<div data-lang="zh"><p>對 2 個生物重複跑 <strong>IDR (Irreproducible Discovery Rate)</strong>，找出兩個樣本中 ranking 一致的 peak。IDR &lt; 0.05 即為高重複性 peak。</p></div>
+<div data-lang="en"><p>Run <strong>IDR (Irreproducible Discovery Rate)</strong> on 2 biological replicates to find consistently ranked peaks. IDR &lt; 0.05 = high-confidence peaks.</p></div>
+</div>
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ Motif & annotation" data-en="⑥ Motif & annotation">⑥ Motif & annotation</h4>
+<div data-lang="zh"><p><strong>HOMER findMotifsGenome.pl</strong> 或 <strong>MEME-ChIP</strong> 找 enrichment 的 motif；<strong>ChIPseeker</strong> 註釋 peak 到 promoter / intron / intergenic。</p></div>
+<div data-lang="en"><p><strong>HOMER findMotifsGenome.pl</strong> or <strong>MEME-ChIP</strong> for motif enrichment; <strong>ChIPseeker</strong> to annotate peaks (promoter / intron / intergenic).</p></div>
+</div>
+<div class="workflow-step" data-step="7"><h4 data-zh="⑦ Differential binding" data-en="⑦ Differential binding">⑦ Differential binding</h4>
+<div data-lang="zh"><p>比較 condition 間訊號變化：<strong>DiffBind</strong>（R 套件，整合 DESeq2/edgeR）或 <strong>csaw</strong>（基於 windows）。</p></div>
+<div data-lang="en"><p>Compare signal across conditions: <strong>DiffBind</strong> (R, wraps DESeq2/edgeR) or <strong>csaw</strong> (window-based).</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 5: QC Metrics ===== -->
+<section class="section">
+<div class="section-label" data-zh="QC 指標" data-en="QC METRICS">QC 指標</h2>
+<h2 data-zh="ENCODE 標準 ChIP-seq QC 指標" data-en="ENCODE-Standard ChIP-seq QC Metrics">ENCODE 標準 ChIP-seq QC 指標</h2>
+
+<table class="comp-table">
+<thead><tr><th data-zh="指標" data-en="Metric">指標</th><th data-zh="定義" data-en="Definition">定義</th><th data-zh="標準" data-en="Standard">標準</th></tr></thead>
+<tbody>
+<tr><td><strong>NSC</strong></td><td data-lang="zh">Normalized Strand Coefficient — 訊號富集程度</td><td data-lang="en">Normalized Strand Coefficient — signal enrichment</td><td>≥ 1.05 (TF), ≥ 1.02 (histone)</td></tr>
+<tr><td><strong>RSC</strong></td><td data-lang="zh">Relative Strand Coefficient — 相對於 input 的訊號</td><td data-lang="en">Relative Strand Coefficient vs input</td><td>≥ 0.8</td></tr>
+<tr><td><strong>FRiP</strong></td><td data-lang="zh">Fraction of Reads in Peaks</td><td data-lang="en">Fraction of Reads in Peaks</td><td>≥ 1% (TF), ≥ 5% (histone)</td></tr>
+<tr><td><strong>PBC1 / NRF</strong></td><td data-lang="zh">文庫複雜度 (non-redundant fraction)</td><td data-lang="en">Library complexity (non-redundant fraction)</td><td>≥ 0.8</td></tr>
+<tr><td data-zh="總 reads" data-en="Total reads"><strong>總 reads</strong></td><td data-zh="比對到 reference 的 unique reads" data-en="Uniquely mapped reads">unique reads</td><td>≥ 20M (narrow), ≥ 45M (broad)</td></tr>
+<tr><td data-zh="重現性" data-en="Reproducibility"><strong>重現性</strong></td><td data-zh="IDR &lt; 0.05 一致的 peak 比例" data-en="Fraction of peaks with IDR &lt; 0.05">peaks with IDR &lt; 0.05</td><td>≥ 70%</td></tr>
+</tbody></table>
+
+<div class="callout tip"><span class="callout-icon">📊</span><div>
+<span data-lang="zh">推薦工具：<strong>phantompeakqualtools</strong> 計算 NSC/RSC、<strong>deepTools plotFingerprint</strong> 視覺化 ChIP enrichment、<strong>ChIPQC</strong> R 套件整合各種 QC。</span>
+<span data-lang="en">Recommended tools: <strong>phantompeakqualtools</strong> for NSC/RSC, <strong>deepTools plotFingerprint</strong> for ChIP enrichment visualization, <strong>ChIPQC</strong> R package for integrated QC.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 6: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="ChIP-seq 完整 Pipeline 範例" data-en="Complete ChIP-seq Pipeline Examples">ChIP-seq 完整 Pipeline 範例</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / MACS2</button><button class="code-tab-btn" onclick="switchTab(this,'r1')">R / DiffBind</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / pychipseq</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. QC + trimming</span>
+fastqc sample.fq.gz
+trim_galore --paired sample_R1.fq.gz sample_R2.fq.gz
+
+<span class="comment"># 2. Alignment (BWA-MEM)</span>
+bwa mem -t <span class="num">8</span> hg38.fa sample_R1_val_1.fq.gz sample_R2_val_2.fq.gz \
+    | samtools sort -@ <span class="num">8</span> -o sample.bam
+samtools index sample.bam
+
+<span class="comment"># 3. Filter: MAPQ ≥ 30 + dedup + remove chrM &amp; blacklist</span>
+samtools view -b -q <span class="num">30</span> sample.bam | \
+    bedtools intersect -v -a - -b ENCODE_blacklist_hg38.bed &gt; filtered.bam
+picard MarkDuplicates I=filtered.bam O=dedup.bam M=metrics.txt REMOVE_DUPLICATES=true
+
+<span class="comment"># 4. Peak calling — narrow (TF / H3K4me3 / H3K27ac)</span>
+macs2 callpeak \
+    -t dedup_ChIP.bam -c dedup_Input.bam \
+    -f BAMPE -g hs -n sample \
+    --outdir macs2_out/ -q <span class="num">0.05</span>
+
+<span class="comment"># 4b. Peak calling — broad (H3K27me3 / H3K9me3 / H3K36me3)</span>
+macs2 callpeak \
+    -t dedup_ChIP.bam -c dedup_Input.bam \
+    -f BAMPE -g hs -n sample_broad \
+    --broad --broad-cutoff <span class="num">0.1</span> \
+    --outdir macs2_broad_out/
+
+<span class="comment"># 5. IDR for replicate reproducibility</span>
+idr --samples rep1_peaks.narrowPeak rep2_peaks.narrowPeak \
+    --input-file-type narrowPeak --output-file IDR.txt \
+    --rank p.value --soft-idr-threshold <span class="num">0.05</span>
+
+<span class="comment"># 6. Motif enrichment</span>
+findMotifsGenome.pl sample_peaks.narrowPeak hg38 motif_out/ -size <span class="num">200</span></pre></div>
+
+<div class="code-tab-content" id="r1"><pre><span class="func">library</span>(DiffBind)
+<span class="func">library</span>(ChIPseeker)
+<span class="func">library</span>(TxDb.Hsapiens.UCSC.hg38.knownGene)
+
+<span class="comment"># 1. Build sample sheet → DBA object</span>
+samples &lt;- <span class="func">read.csv</span>(<span class="str">"samples.csv"</span>)   <span class="comment"># SampleID, Condition, bamReads, Peaks, etc.</span>
+dba &lt;- <span class="func">dba</span>(sampleSheet = samples)
+
+<span class="comment"># 2. Count reads in consensus peak set</span>
+dba &lt;- <span class="func">dba.count</span>(dba, summits = <span class="num">250</span>)
+<span class="comment"># Normalize (library size by default; for histone broad → use "lib_size_native")</span>
+dba &lt;- <span class="func">dba.normalize</span>(dba)
+
+<span class="comment"># 3. Contrast + DiffBind analysis</span>
+dba &lt;- <span class="func">dba.contrast</span>(dba, categories = DBA_CONDITION)
+dba &lt;- <span class="func">dba.analyze</span>(dba)
+result &lt;- <span class="func">dba.report</span>(dba)   <span class="comment"># GRanges of differential peaks</span>
+
+<span class="comment"># 4. Annotate peaks to genes</span>
+txdb &lt;- TxDb.Hsapiens.UCSC.hg38.knownGene
+peakAnno &lt;- <span class="func">annotatePeak</span>(result, TxDb = txdb, level = <span class="str">"gene"</span>)
+<span class="func">plotAnnoBar</span>(peakAnno)
+
+<span class="comment"># 5. ChIPseeker visualizations</span>
+<span class="func">plotDistToTSS</span>(peakAnno)
+<span class="func">tagMatrix</span> &lt;- <span class="func">getTagMatrix</span>(<span class="func">as.GRanges</span>(result),
+                            windows = <span class="func">getPromoters</span>(txdb))
+<span class="func">tagHeatmap</span>(tagMatrix, xlim = <span class="func">c</span>(-<span class="num">3000</span>, <span class="num">3000</span>))</pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> pandas <span class="kw">as</span> pd
+<span class="kw">import</span> pybedtools
+<span class="kw">from</span> pybiomart <span class="kw">import</span> Server
+<span class="kw">import</span> subprocess
+
+<span class="comment"># Wrapper: call MACS2 from Python</span>
+<span class="kw">def</span> run_macs2(treat, control, name, broad=<span class="kw">False</span>):
+    cmd = [<span class="str">"macs2"</span>, <span class="str">"callpeak"</span>,
+           <span class="str">"-t"</span>, treat, <span class="str">"-c"</span>, control,
+           <span class="str">"-f"</span>, <span class="str">"BAMPE"</span>, <span class="str">"-g"</span>, <span class="str">"hs"</span>,
+           <span class="str">"-n"</span>, name, <span class="str">"-q"</span>, <span class="str">"0.05"</span>]
+    <span class="kw">if</span> broad:
+        cmd += [<span class="str">"--broad"</span>, <span class="str">"--broad-cutoff"</span>, <span class="str">"0.1"</span>]
+    subprocess.run(cmd, check=<span class="kw">True</span>)
+
+<span class="comment"># Compute FRiP from BAM + peak file</span>
+<span class="kw">def</span> frip(bam, peaks):
+    total = <span class="func">int</span>(subprocess.check_output([<span class="str">"samtools"</span>,<span class="str">"view"</span>,<span class="str">"-c"</span>,bam]))
+    in_peaks = pybedtools.BedTool(bam).intersect(peaks, u=<span class="kw">True</span>).count()
+    <span class="kw">return</span> in_peaks / total
+
+<span class="kw">print</span>(<span class="str">"FRiP:"</span>, frip(<span class="str">"sample.bam"</span>, <span class="str">"sample_peaks.narrowPeak"</span>))
+
+<span class="comment"># deepTools plot for replicate similarity</span>
+subprocess.run([<span class="str">"multiBamSummary"</span>, <span class="str">"bins"</span>, <span class="str">"--bamfiles"</span>,
+                <span class="str">"r1.bam"</span>, <span class="str">"r2.bam"</span>, <span class="str">"-o"</span>, <span class="str">"summary.npz"</span>])
+subprocess.run([<span class="str">"plotCorrelation"</span>, <span class="str">"-in"</span>, <span class="str">"summary.npz"</span>,
+                <span class="str">"--corMethod"</span>, <span class="str">"spearman"</span>, <span class="str">"--whatToPlot"</span>, <span class="str">"heatmap"</span>,
+                <span class="str">"-o"</span>, <span class="str">"correlation.png"</span>])</pre></div>
+</div>
+</section>
+
+<!-- ===== Section 7: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">1. 你要分析 H3K27me3 ChIP-seq，最適合的 MACS2 模式是？</p>
+<p data-lang="en">1. Analyzing H3K27me3 ChIP-seq, the most appropriate MACS2 mode is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 預設 narrow peak</span><span data-lang="en">A. Default narrow peak</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. <code>--nomodel --shift -75 --extsize 150</code></span><span data-lang="en">B. <code>--nomodel --shift -75 --extsize 150</code></span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. <code>--broad --broad-cutoff 0.1</code></span><span data-lang="en">C. <code>--broad --broad-cutoff 0.1</code></span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. <code>--call-summits</code></span><span data-lang="en">D. <code>--call-summits</code></span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">2. 為什麼 ChIP-seq 一定要有 input control？</p>
+<p data-lang="en">2. Why must ChIP-seq include an input control?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 為了增加總 reads 數</span><span data-lang="en">A. To increase total reads</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 用來校正染色質片段化偏差、可比對性差異與 PCR bias</span><span data-lang="en">B. To correct for chromatin fragmentation bias, mappability, and PCR bias</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 為了驗證抗體特異性</span><span data-lang="en">C. To verify antibody specificity</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 為了得到更多 broad peak</span><span data-lang="en">D. To get more broad peaks</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="3">
+<p data-lang="zh">3. IDR 分析的目的是？</p>
+<p data-lang="en">3. The purpose of IDR analysis is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 校正 PCR duplicates</span><span data-lang="en">A. Correct PCR duplicates</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 移除 chrM reads</span><span data-lang="en">B. Remove chrM reads</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 找出 motif</span><span data-lang="en">C. Find motifs</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 評估生物重複間 peak ranking 的一致性</span><span data-lang="en">D. Assess reproducibility of peak rankings across biological replicates</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">4. 標準 ChIP-seq 的 narrow peak 模式中，每樣本 unique reads 建議至少多少？</p>
+<p data-lang="en">4. For standard narrow-peak ChIP-seq, the recommended minimum unique reads per sample is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 20 million</span><span data-lang="en">A. 20 million</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 5 million</span><span data-lang="en">B. 5 million</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 100,000</span><span data-lang="en">C. 100,000</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 1 billion</span><span data-lang="en">D. 1 billion</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="methylation-array.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="甲基化晶片 (450K / EPIC / EPIC v2)" data-en="Methylation Arrays (450K / EPIC / EPIC v2)">甲基化晶片 (450K / EPIC / EPIC v2)</span></a>
+<a href="cutrun.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="CUT&amp;amp;RUN / CUT&amp;amp;Tag" data-en="CUT&amp;amp;RUN / CUT&amp;amp;Tag">CUT&amp;RUN / CUT&amp;Tag</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// ===== ChIP signal simulator =====
+function randn(){let u=0,v=0;while(u===0)u=Math.random();while(v===0)v=Math.random();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
+let mode='narrow';
+function genSignal(mode){
+  const N=200;const ip=[],input=[];
+  for(let i=0;i<N;i++){input.push(Math.max(0,3+randn()*0.6));}
+  if(mode==='narrow'){
+    // 5 sharp peaks
+    const centers=[25,55,85,120,165];
+    for(let i=0;i<N;i++){let s=2+randn()*0.4;centers.forEach(c=>{s+=12*Math.exp(-(i-c)*(i-c)/8);});ip.push(Math.max(0,s));}
+  }else if(mode==='broad'){
+    // 2 broad humps
+    for(let i=0;i<N;i++){let s=2+randn()*0.6;s+=6*Math.exp(-(i-60)*(i-60)/500);s+=5*Math.exp(-(i-150)*(i-150)/700);ip.push(Math.max(0,s));}
+  }else{
+    // noisy
+    for(let i=0;i<N;i++){ip.push(Math.max(0,3+randn()*1.5));}
+  }
+  return {ip,input};
+}
+const chipChart=new Chart(document.getElementById('chipChart'),{
+  type:'line',
+  data:{labels:Array.from({length:200},(_,i)=>i),datasets:[
+    {label:'IP signal',data:[],borderColor:'rgba(26,107,90,0.9)',backgroundColor:'rgba(26,107,90,0.25)',fill:true,pointRadius:0,tension:0.25},
+    {label:'Input control',data:[],borderColor:'rgba(136,136,136,0.6)',backgroundColor:'rgba(136,136,136,0.1)',fill:true,pointRadius:0,tension:0.25},
+    {label:'Threshold',data:[],borderColor:'rgba(192,57,43,0.9)',borderDash:[6,4],pointRadius:0,fill:false}
+  ]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{position:'top'}},scales:{x:{title:{display:true,text:'Genomic position (bin)'}},y:{title:{display:true,text:'Signal'},min:0,max:20}}}
+});
+function updChip(){
+  const L=I18n.get();
+  const {ip,input}=genSignal(mode);
+  const thresh=+document.getElementById('sliderThresh').value;
+  document.getElementById('valThresh').textContent=thresh;
+  // Count peaks: bins where ip > thresh + input
+  let peakBins=0,readsInPeaks=0,totalReads=0;
+  ip.forEach((v,i)=>{totalReads+=v;if(v>thresh+input[i]){peakBins++;readsInPeaks+=v;}});
+  const frip=totalReads>0?(readsInPeaks/totalReads*100).toFixed(1):'—';
+  document.getElementById('statPeaks').textContent=(L==='zh'?'Peaks':'Peaks')+': '+peakBins;
+  document.getElementById('statFRiP').textContent='FRiP: '+frip+'%';
+  chipChart.data.datasets[0].data=ip;
+  chipChart.data.datasets[1].data=input;
+  chipChart.data.datasets[2].data=Array(200).fill(thresh+3);
+  chipChart.update('none');
+}
+document.querySelectorAll('#chipToggle .toggle-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#chipToggle .toggle-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');mode=b.dataset.mode;updChip();
+  });
+});
+document.getElementById('sliderThresh').addEventListener('input',updChip);
+document.addEventListener('langchange',updChip);
+updChip();
+
+// Quiz
+const QF={
+  zh:{q1_y:'H3K27me3 是 broad mark，需 --broad 模式才能正確捕捉瀰漫訊號。',q1_n:'正確答案：--broad --broad-cutoff 0.1。',q2_y:'Input control 校正片段化、mappability、GC、PCR 等系統偏差，是 peak calling 的關鍵。',q2_n:'正確答案：校正系統偏差。',q3_y:'IDR 評估兩個生物重複間 peak ranking 的一致性，找出穩健的 peak。',q3_n:'正確答案：評估重現性。',q4_y:'ENCODE 標準：narrow peak 每樣本至少 20M unique reads（broad 至少 45M）。',q4_n:'正確答案：20M。'},
+  en:{q1_y:'H3K27me3 is a broad mark; --broad mode is needed to capture diffuse signal correctly.',q1_n:'Correct answer: --broad --broad-cutoff 0.1.',q2_y:'Input control corrects fragmentation, mappability, GC, PCR biases — critical for peak calling.',q2_n:'Correct answer: correct systematic biases.',q3_y:'IDR evaluates ranking consistency across biological replicates, identifying robust peaks.',q3_n:'Correct answer: assess reproducibility.',q4_y:'ENCODE standard: narrow peak experiments require ≥ 20M unique reads (broad ≥ 45M).',q4_n:'Correct answer: 20M.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

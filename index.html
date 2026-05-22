@@ -1,0 +1,77 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Epigenetics Interactive Tutorial — 表觀遺傳學互動式教學</title>
+<meta name="description" content="Bilingual interactive tutorial covering DNA methylation, histone modifications, chromatin accessibility, 3D genome and single-cell epigenomics.">
+<link rel="stylesheet" href="styles.css"></head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<header class="hub-hero"><div style="position:relative;z-index:1;">
+<h1 data-zh="表觀遺傳學互動式教學" data-en="Epigenetics Interactive Tutorial">表觀遺傳學互動式教學</h1>
+<p data-lang="zh">超越 DNA 序列的調控層級——從 DNA 甲基化、組蛋白修飾、染色質可及性到 3D 基因組與單細胞層級，9 個單元由淺入深掌握表觀基因組學分析。</p>
+<p data-lang="en">The regulatory layer beyond DNA sequence — from DNA methylation, histone modifications, and chromatin accessibility to 3D genome and single-cell levels. Master epigenomic analysis in 9 progressive units.</p>
+</div></header>
+
+<h2 class="hub-section-title"><span>01</span> <span data-zh="入門概念" data-en="Foundations">入門概念</span></h2>
+<div class="hub-steps-grid">
+  <a href="introduction.html" class="hub-card"><div class="hub-emoji">📖</div><span class="step-num">Unit 0</span><h3 data-zh="表觀遺傳學概論" data-en="Introduction to Epigenetics">表觀遺傳學概論</h3><p data-lang="zh">DNA 甲基化、組蛋白修飾、染色質結構：四大表觀調控機制與生物學意義。</p><p data-lang="en">DNA methylation, histone modifications, chromatin structure: four pillars of epigenetic regulation and their biological significance.</p></a>
+</div>
+
+<h2 class="hub-section-title"><span>02</span> <span data-zh="DNA 甲基化分析" data-en="DNA Methylation Analysis">DNA 甲基化分析</span></h2>
+<div class="hub-steps-grid">
+  <a href="dna-methylation.html" class="hub-card"><div class="hub-emoji">🧪</div><span class="step-num">Unit 1</span><h3 data-zh="Bisulfite 定序 (WGBS/RRBS)" data-en="Bisulfite Sequencing (WGBS/RRBS)">Bisulfite 定序</h3><p data-lang="zh">全基因組與簡化型 bisulfite 定序原理、Bismark/BWA-METH 對位、methylKit 分析 DMR/DMP。</p><p data-lang="en">Whole-genome &amp; reduced representation bisulfite sequencing principles, Bismark/BWA-METH alignment, methylKit for DMR/DMP analysis.</p></a>
+  <a href="methylation-array.html" class="hub-card"><div class="hub-emoji">🎯</div><span class="step-num">Unit 2</span><h3 data-zh="甲基化晶片 (450K/EPIC)" data-en="Methylation Arrays (450K/EPIC)">甲基化晶片分析</h3><p data-lang="zh">Illumina 850K/EPIC v2 array、Type I/II probe design、minfi/ChAMP normalization、cell-type deconvolution。</p><p data-lang="en">Illumina 850K/EPIC v2 arrays, Type I/II probe design, minfi/ChAMP normalization, cell-type deconvolution.</p></a>
+</div>
+
+<h2 class="hub-section-title"><span>03</span> <span data-zh="組蛋白修飾與 TF 結合" data-en="Histone Modifications &amp; TF Binding">組蛋白修飾與 TF 結合</span></h2>
+<div class="hub-steps-grid">
+  <a href="chipseq.html" class="hub-card"><div class="hub-emoji">🎣</div><span class="step-num">Unit 3</span><h3 data-zh="ChIP-seq" data-en="ChIP-seq">ChIP-seq</h3><p data-lang="zh">染色質免疫沉澱定序：narrow vs broad peak、MACS2/3 peak calling、motif analysis、IDR 重複性評估。</p><p data-lang="en">Chromatin immunoprecipitation sequencing: narrow vs broad peaks, MACS2/3 peak calling, motif analysis, IDR reproducibility.</p></a>
+  <a href="cutrun.html" class="hub-card"><div class="hub-emoji">✂️</div><span class="step-num">Unit 4</span><h3 data-zh="CUT&amp;RUN / CUT&amp;Tag" data-en="CUT&amp;RUN / CUT&amp;Tag">CUT&amp;RUN / CUT&amp;Tag</h3><p data-lang="zh">新世代低投入量、高訊噪比技術：pA-MNase/pA-Tn5、SEACR peak calling、與 ChIP-seq 比較。</p><p data-lang="en">Next-gen low-input, high signal-to-noise methods: pA-MNase/pA-Tn5, SEACR peak calling, comparison with ChIP-seq.</p></a>
+</div>
+
+<h2 class="hub-section-title"><span>04</span> <span data-zh="染色質可及性與 3D 結構" data-en="Chromatin Accessibility &amp; 3D Structure">染色質可及性與 3D 結構</span></h2>
+<div class="hub-steps-grid">
+  <a href="atacseq.html" class="hub-card"><div class="hub-emoji">🔓</div><span class="step-num">Unit 5</span><h3 data-zh="ATAC-seq" data-en="ATAC-seq">ATAC-seq</h3><p data-lang="zh">Tn5 transposase 標記開放染色質：fragment size 分佈、TSS enrichment、FRiP、footprinting、TF activity 推斷。</p><p data-lang="en">Tn5 tagmentation of open chromatin: fragment size distribution, TSS enrichment, FRiP, footprinting, TF activity inference.</p></a>
+  <a href="hic.html" class="hub-card"><div class="hub-emoji">🌐</div><span class="step-num">Unit 6</span><h3 data-zh="Hi-C / 3D 基因組" data-en="Hi-C / 3D Genome">Hi-C / 3D 基因組</h3><p data-lang="zh">染色質構象捕獲：A/B compartments、TAD、chromatin loops、HiC-Pro/Juicer/cooler workflow。</p><p data-lang="en">Chromosome conformation capture: A/B compartments, TADs, chromatin loops, HiC-Pro/Juicer/cooler workflow.</p></a>
+</div>
+
+<h2 class="hub-section-title"><span>05</span> <span data-zh="單細胞與多體學整合" data-en="Single-Cell &amp; Multi-Omics">單細胞與多體學整合</span></h2>
+<div class="hub-steps-grid">
+  <a href="single-cell.html" class="hub-card"><div class="hub-emoji">🔬</div><span class="step-num">Unit 7</span><h3 data-zh="單細胞表觀基因組學" data-en="Single-Cell Epigenomics">單細胞表觀基因組學</h3><p data-lang="zh">scATAC-seq、snmC-seq、scCUT&amp;Tag：Signac/ArchR workflow、scRNA + scATAC 多模態整合。</p><p data-lang="en">scATAC-seq, snmC-seq, scCUT&amp;Tag: Signac/ArchR workflow, multimodal scRNA + scATAC integration.</p></a>
+  <a href="integration.html" class="hub-card"><div class="hub-emoji">🔗</div><span class="step-num">Unit 8</span><h3 data-zh="多體學整合分析" data-en="Multi-Omics Integration">多體學整合分析</h3><p data-lang="zh">Epigenome × Transcriptome 整合策略、cis-regulatory network、ChromHMM 狀態註釋、enhancer-gene linking。</p><p data-lang="en">Integration of epigenome &times; transcriptome, cis-regulatory networks, ChromHMM state annotation, enhancer-gene linking.</p></a>
+</div>
+
+<h2 class="hub-section-title"><span>06</span> <span data-zh="延伸學習" data-en="Further Learning">延伸學習</span></h2>
+<div class="hub-steps-grid">
+  <a href="epi-quiz/index.html" class="hub-card" target="_blank" rel="noopener"><div class="hub-emoji">📝</div><span class="step-num">Quiz</span><h3 data-zh="互動式考題" data-en="Interactive Quiz">互動式考題</h3><p data-lang="zh">涵蓋 9 單元的單選、多選、是非題，內建錯題複習、隨機練習、考試模式與多使用者進度。</p><p data-lang="en">Single-choice, multi-select, and true/false questions covering 9 units, with wrong-answer review, random practice, exam mode, and multi-user progress.</p></a>
+  <a href="references/index.html" class="hub-card"><div class="hub-emoji">📚</div><span class="step-num">References (完整)</span><h3 data-zh="完整參考文獻佐證" data-en="Full References &amp; Citations">完整參考文獻佐證</h3><p data-lang="zh">80+ 篇學術論文 + 官方文件 + Best Practices + Benchmark + 公開資料庫，附 DOI 連結與原教學疑義注記。</p><p data-lang="en">80+ academic papers + official docs + best-practice reviews + benchmarks + public databases, with DOI links and errata notes.</p></a>
+  <a href="references.html" class="hub-card"><div class="hub-emoji">📋</div><span class="step-num">References (精簡)</span><h3 data-zh="教學內精簡清單" data-en="In-Tutorial Concise List">教學內精簡清單</h3><p data-lang="zh">教學內附的精簡版參考清單，分單元列出最關鍵的文獻與資料庫連結。</p><p data-lang="en">Compact reference list embedded in the tutorial, listing the most essential papers and databases per unit.</p></a>
+  <a href="../../../F_Omics_組學分析/scRNA-seq/scrna-interactive-tutorial/index.html" class="hub-card"><div class="hub-emoji">🧫</div><span class="step-num">Related</span><h3 data-zh="scRNA-seq 教學" data-en="scRNA-seq Tutorial">scRNA-seq 教學</h3><p data-lang="zh">姊妹篇：單細胞 RNA-seq 互動式教程，從 QC 到 trajectory analysis 完整流程。</p><p data-lang="en">Sister tutorial: single-cell RNA-seq interactive course covering QC through trajectory analysis.</p></a>
+</div>
+
+<div style="max-width:1100px;margin:48px auto 0;padding:0 24px;">
+  <div class="callout tip" style="background:linear-gradient(135deg,var(--c-accent-light),var(--c-highlight-light));border-left-color:var(--c-accent)">
+    <span class="callout-icon">🌟</span>
+    <div>
+      <div data-lang="zh"><strong>學習建議：</strong>若你是第一次接觸表觀遺傳學，請從 <a href="introduction.html"><strong>Unit 0 概論</strong></a> 開始，建立對 DNA 甲基化、組蛋白修飾、染色質結構的基本認識後，再依興趣選擇深入的技術單元。每個技術頁面皆設計為獨立可讀，但建議的學習順序為：DNA 甲基化 → ChIP-seq/CUT&amp;Tag → ATAC-seq → Hi-C → 單細胞 → 整合。</div>
+      <div data-lang="en"><strong>Learning tip:</strong> If you're new to epigenetics, start from <a href="introduction.html"><strong>Unit 0 — Introduction</strong></a> to build foundations on DNA methylation, histone modifications, and chromatin structure. Each technical unit is self-contained, but the recommended order is: DNA methylation → ChIP-seq/CUT&amp;Tag → ATAC-seq → Hi-C → single-cell → integration.</div>
+    </div>
+  </div>
+</div>
+
+<div style="height:60px"></div>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+</body></html>

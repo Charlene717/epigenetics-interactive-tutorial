@@ -1,0 +1,368 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 4: CUT&amp;RUN / CUT&amp;Tag — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html" class="active">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 4 / 9</div>
+<h1 data-zh="CUT&amp;RUN / CUT&amp;Tag" data-en="CUT&amp;RUN / CUT&amp;Tag">CUT&amp;RUN / CUT&amp;Tag</h1>
+<p class="subtitle" data-lang="zh">低投入、低背景、高解析度——逐漸取代 ChIP-seq 的新一代蛋白—DNA 定位技術。</p>
+<p class="subtitle" data-lang="en">Low input, low background, high resolution — next-generation protein–DNA mapping replacing ChIP-seq.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Why next-gen ===== -->
+<section class="section">
+<div class="section-label" data-zh="技術定位" data-en="WHERE IT FITS">技術定位</h2>
+<h2 data-zh="為何要超越 ChIP-seq？" data-en="Why move beyond ChIP-seq?">為何要超越 ChIP-seq？</h2>
+<div data-lang="zh">
+<p>傳統 ChIP-seq 雖然是定位 TF / 組蛋白修飾的金標準，但有幾個顯著缺點：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>細胞需求高</strong>：通常需 ≥ 10<sup>6</sup> 細胞，稀有樣本困難。</li>
+<li><strong>背景訊號高</strong>：染色質片段化非特異 + IP 後 unbound DNA 殘留，FRiP 常 &lt; 5%。</li>
+<li><strong>需深定序</strong>：訊噪比低 → 需 30M+ reads。</li>
+<li><strong>實驗繁瑣</strong>：超音波 / MNase + IP + reverse crosslink，2–3 天。</li>
+</ul>
+<p>Steven Henikoff 實驗室於 2017 年發表 <strong>CUT&amp;RUN</strong>（Cleavage Under Targets and Release Using Nuclease），2019 年再推出 <strong>CUT&amp;Tag</strong>（Cleavage Under Targets and Tagmentation），徹底改變局面。</p>
+</div>
+<div data-lang="en">
+<p>While ChIP-seq is the classical gold standard, it has notable limitations:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>High cell requirement</strong>: typically ≥ 10<sup>6</sup> cells — challenging for rare samples.</li>
+<li><strong>High background</strong>: non-specific fragmentation + unbound DNA after IP → FRiP often &lt; 5%.</li>
+<li><strong>Deep sequencing required</strong>: low signal-to-noise → ≥ 30M reads.</li>
+<li><strong>Laborious protocol</strong>: sonication / MNase + IP + reverse crosslink takes 2–3 days.</li>
+</ul>
+<p>The Henikoff lab introduced <strong>CUT&amp;RUN</strong> (Cleavage Under Targets and Release Using Nuclease) in 2017 and <strong>CUT&amp;Tag</strong> (Cleavage Under Targets and Tagmentation) in 2019, transforming the field.</p>
+</div>
+</section>
+
+<!-- ===== Section 2: How they work ===== -->
+<section class="section">
+<div class="section-label" data-zh="實驗原理" data-en="HOW IT WORKS">實驗原理</h2>
+<h2 data-zh="CUT&amp;RUN 與 CUT&amp;Tag 的核心機制" data-en="Core Mechanism of CUT&amp;RUN and CUT&amp;Tag">CUT&amp;RUN 與 CUT&amp;Tag 的核心機制</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>✂️ CUT&amp;RUN (2017)</h4>
+<div data-lang="zh">
+<ol style="margin:6px 0 6px 22px;line-height:1.8">
+<li>細胞綁在 Concanavalin A magnetic beads 上。</li>
+<li>溫和透膜 (digitonin)。</li>
+<li>加入目標蛋白抗體 → 結合到細胞核內目標位點。</li>
+<li>加入 <strong>pA-MNase 融合蛋白</strong>（protein A 結合抗體 + 微球菌核酸酶）。</li>
+<li>加入 Ca<sup>2+</sup> 啟動 MNase → 局部切割 DNA。</li>
+<li>釋放出的目標 DNA 片段擴散到溶液中，建庫定序。</li>
+</ol>
+<p><strong>關鍵：</strong>切割只發生在抗體結合位附近 → 訊號集中，背景極低。</p>
+</div>
+<div data-lang="en">
+<ol style="margin:6px 0 6px 22px;line-height:1.8">
+<li>Bind cells to Concanavalin A magnetic beads.</li>
+<li>Permeabilize gently (digitonin).</li>
+<li>Add primary antibody → binds target in nucleus.</li>
+<li>Add <strong>pA-MNase fusion</strong> (protein A + micrococcal nuclease).</li>
+<li>Add Ca<sup>2+</sup> to activate MNase → local DNA cleavage.</li>
+<li>Released fragments diffuse out → library prep + sequencing.</li>
+</ol>
+<p><strong>Key:</strong> cleavage occurs only near antibody-bound sites → focused signal, extremely low background.</p>
+</div>
+</div>
+
+<div class="card"><h4>🏷️ CUT&amp;Tag (2019)</h4>
+<div data-lang="zh">
+<ol style="margin:6px 0 6px 22px;line-height:1.8">
+<li>同樣 ConA + 抗體結合。</li>
+<li>加入 <strong>pA-Tn5 融合蛋白</strong>（protein A + 載有 adapter 的 Tn5 transposase）。</li>
+<li>加入 Mg<sup>2+</sup> 啟動 tagmentation → Tn5 在結合位附近<strong>同時切割 + 插入接頭</strong>。</li>
+<li>純化、PCR 擴增即得文庫——<strong>無需建庫試劑！</strong></li>
+</ol>
+<p><strong>關鍵：</strong>「切割 + 加 adapter」一步完成，<strong>單管反應、4 小時可完工</strong>。</p>
+</div>
+<div data-lang="en">
+<ol style="margin:6px 0 6px 22px;line-height:1.8">
+<li>Same ConA beads + antibody binding.</li>
+<li>Add <strong>pA-Tn5 fusion</strong> (protein A + Tn5 transposase loaded with adapters).</li>
+<li>Add Mg<sup>2+</sup> to activate tagmentation → Tn5 simultaneously <strong>cleaves and inserts adapters</strong> near binding sites.</li>
+<li>Purify and PCR amplify — <strong>no separate library prep needed!</strong></li>
+</ol>
+<p><strong>Key:</strong> "cut + adapter" in one step → <strong>single-tube, ~4 hours</strong>.</p>
+</div>
+</div>
+</div>
+
+<div class="diagram-box">
+<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- DNA & nucleosomes -->
+  <line x1="40" y1="180" x2="680" y2="180" stroke="#1a6b5a" stroke-width="3"/>
+  <circle cx="200" cy="180" r="20" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+  <circle cx="280" cy="180" r="20" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+  <!-- Target protein -->
+  <rect x="350" y="155" width="40" height="50" rx="6" fill="#1a6b5a"/>
+  <text x="370" y="186" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">TF</text>
+  <!-- Antibody -->
+  <path d="M340,140 L370,155 L400,140 M385,140 L370,155" stroke="#c0392b" stroke-width="3" fill="none"/>
+  <text x="270" y="135" font-size="11" fill="#c0392b" font-weight="700">Antibody</text>
+  <!-- pA-Tn5 -->
+  <rect x="395" y="100" width="60" height="35" rx="6" fill="#8a6d28"/>
+  <text x="425" y="122" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">pA-Tn5</text>
+  <text x="490" y="120" font-size="11" fill="#8a6d28" font-weight="700">+ Mg²⁺</text>
+  <!-- Cut sites -->
+  <path d="M335,178 L335,188 M405,178 L405,188" stroke="#c0392b" stroke-width="3"/>
+  <text x="370" y="225" text-anchor="middle" font-size="11" fill="#555">Tagmentation cuts DNA + inserts adapters at TF site</text>
+  <!-- Adapter symbols -->
+  <text x="335" y="200" font-size="14" fill="#c0392b" font-weight="700" text-anchor="middle">►</text>
+  <text x="405" y="200" font-size="14" fill="#c0392b" font-weight="700" text-anchor="middle">◄</text>
+</svg>
+<div class="diagram-caption" data-zh="圖：CUT&Tag 機制示意。抗體招引 pA-Tn5 至目標 TF 結合位，加 Mg²⁺ 後 Tn5 直接切割並插入定序接頭。" data-en="Diagram: CUT&Tag mechanism. Antibody recruits pA-Tn5 to the TF binding site; Mg²⁺ activates Tn5 to cut and insert sequencing adapters."></div>
+</div>
+</section>
+
+<!-- ===== Section 3: Comparison Table ===== -->
+<section class="section">
+<div class="section-label" data-zh="三方比較" data-en="HEAD-TO-HEAD">三方比較</h2>
+<h2 data-zh="ChIP-seq vs CUT&amp;RUN vs CUT&amp;Tag" data-en="ChIP-seq vs CUT&amp;RUN vs CUT&amp;Tag">ChIP-seq vs CUT&amp;RUN vs CUT&amp;Tag</h2>
+
+<table class="comp-table">
+<thead><tr>
+<th data-zh="特性" data-en="Feature">特性</th>
+<th>ChIP-seq</th>
+<th>CUT&amp;RUN</th>
+<th>CUT&amp;Tag</th>
+</tr></thead>
+<tbody>
+<tr><td data-zh="細胞需求" data-en="Cell input"><strong>細胞需求</strong></td><td>1–10 M</td><td>100K–500K</td><td><strong>100–60K</strong></td></tr>
+<tr><td data-zh="實驗時間" data-en="Time"><strong>實驗時間</strong></td><td>2–3 days</td><td>1 day</td><td><strong>~4 hours</strong></td></tr>
+<tr><td data-zh="解析度" data-en="Resolution"><strong>解析度</strong></td><td>~150 bp</td><td>~50 bp</td><td>~50 bp</td></tr>
+<tr><td data-zh="背景訊號" data-en="Background"><strong>背景訊號</strong></td><td data-zh="高" data-en="High">高</td><td data-zh="低" data-en="Low">低</td><td data-zh="極低" data-en="Very low">極低</td></tr>
+<tr><td data-zh="FRiP" data-en="FRiP"><strong>FRiP</strong></td><td>1–10%</td><td>10–40%</td><td>20–60%</td></tr>
+<tr><td data-zh="定序需求" data-en="Sequencing"><strong>定序需求</strong></td><td>30–50M</td><td>5–10M</td><td><strong>3–8M</strong></td></tr>
+<tr><td data-zh="需 input control?" data-en="Need input?"><strong>需 input?</strong></td><td data-zh="必須" data-en="Required">必須</td><td data-zh="建議 (IgG)" data-en="Recommended (IgG)">建議 (IgG)</td><td data-zh="建議 (IgG)" data-en="Recommended (IgG)">建議 (IgG)</td></tr>
+<tr><td data-zh="適合 broad mark?" data-en="Good for broad?"><strong>broad mark</strong></td><td>✓</td><td>✓</td><td data-zh="略遜（適合 active marks）" data-en="Slightly less (good for active marks)">略遜</td></tr>
+<tr><td data-zh="優勢" data-en="Strength"><strong>優勢</strong></td><td data-zh="老牌、文獻豐富、ENCODE 標準" data-en="Established, abundant literature, ENCODE standard">老牌、文獻豐富</td><td data-zh="平衡解析度與適用蛋白範圍" data-en="Balance of resolution and target range">平衡</td><td data-zh="速度快、自動化容易、適合單細胞" data-en="Fast, automation-friendly, scales to single cells">速度與單細胞</td></tr>
+</tbody></table>
+
+<div class="callout tip"><span class="callout-icon">📌</span><div>
+<span data-lang="zh"><strong>2025 共識：</strong>對活躍標記（H3K4me3、H3K27ac）與 TF，CUT&amp;Tag 已普遍取代 ChIP-seq；對 repressive marks（H3K27me3）兩者效果差不多。CUT&amp;RUN 仍適合需要更穩定 broad peak 的場景。<strong>2025 Nature Commun. 研究指出 CUT&amp;Tag 可重現 ENCODE ChIP-seq 50% 的 histone acetylation peaks，且訊噪比更佳。</strong></span>
+<span data-lang="en"><strong>2025 consensus:</strong> For active marks (H3K4me3, H3K27ac) and TFs, CUT&amp;Tag has largely replaced ChIP-seq; for repressive marks (H3K27me3) both perform comparably. CUT&amp;RUN remains a good choice for robust broad-peak calling. <strong>A 2025 Nature Communications study showed CUT&amp;Tag recovers ~50% of ENCODE ChIP-seq histone acetylation peaks with superior signal-to-noise.</strong></span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Decision Tree ===== -->
+<section class="section">
+<div class="section-label" data-zh="技術選擇" data-en="DECISION">技術選擇</h2>
+<h2 data-zh="該選哪一個？" data-en="Which one to choose?">該選哪一個？</h2>
+
+<div class="decision-tree">
+<h4>🌳 <span data-zh="技術選擇決策樹" data-en="Selection Decision Tree">技術選擇決策樹</span></h4>
+<div data-lang="zh">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>細胞數 &lt; 100K？ <span class="dt-arrow">→</span> <strong>CUT&amp;Tag</strong>（甚至到單細胞 scCUT&amp;Tag）。</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>研究的是 H3K27me3 / H3K9me3 廣域訊號？ <span class="dt-arrow">→</span> <strong>CUT&amp;RUN</strong> 或 ChIP-seq（pA-Tn5 對 broad mark 略遜）。</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>需要與大量 ENCODE 既有資料直接比較？ <span class="dt-arrow">→</span> 保留 <strong>ChIP-seq</strong>（同協定才能避免技術 batch）。</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>抗體未驗證、需要先測試？ <span class="dt-arrow">→</span> <strong>CUT&amp;RUN</strong>（成本低、訊噪比高，易判斷抗體效能）。</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>要高通量自動化處理多個樣本？ <span class="dt-arrow">→</span> <strong>CUT&amp;Tag</strong>（單管、無需 IP/拆封，96-well 自動化簡單）。</div></div>
+</div>
+<div data-lang="en">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>Less than 100K cells? <span class="dt-arrow">→</span> <strong>CUT&amp;Tag</strong> (or even single-cell scCUT&amp;Tag).</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>Studying broad H3K27me3 / H3K9me3? <span class="dt-arrow">→</span> <strong>CUT&amp;RUN</strong> or ChIP-seq (pA-Tn5 is slightly less robust for broad marks).</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>Need direct comparison with existing ENCODE data? <span class="dt-arrow">→</span> Stay with <strong>ChIP-seq</strong> (same protocol avoids tech batch effects).</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>Antibody unvalidated, need to test first? <span class="dt-arrow">→</span> <strong>CUT&amp;RUN</strong> (cheap, high SNR, easy to assess antibody).</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>Need high-throughput automation? <span class="dt-arrow">→</span> <strong>CUT&amp;Tag</strong> (single-tube, no IP, easy 96-well automation).</div></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 5: SEACR Peak Calling ===== -->
+<section class="section">
+<div class="section-label" data-zh="SEACR Peak Calling" data-en="SEACR PEAK CALLING">SEACR Peak Calling</h2>
+<h2 data-zh="為什麼 CUT&amp;Tag 不用 MACS2？" data-en="Why CUT&amp;Tag doesn't use MACS2?">為什麼 CUT&amp;Tag 不用 MACS2？</h2>
+<div data-lang="zh">
+<p>MACS2 假設背景訊號為「均勻 Poisson」，這在高背景的 ChIP-seq 中還合理；但對 CUT&amp;Tag 這種<strong>幾乎零背景</strong>的數據，模型完全失效——MACS2 會把任何隨機讀數叢集當成 peak，造成過多假陽性。</p>
+<p>因此 Henikoff lab 同時開發了 <strong>SEACR (Sparse Enrichment Analysis for CUT&amp;RUN)</strong>，專為低背景數據設計：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li>不依賴局部背景估算，而是<strong>對訊號 block 整體做排名</strong>。</li>
+<li>以 IgG control 樣本的 block max 訊號分佈為「假陽性 baseline」。</li>
+<li>使用 <strong>numeric threshold</strong>（如保留 top 1%）或 <strong>non-stringent / stringent</strong> 模式。</li>
+</ul>
+<p>2025 年研究指出，對於 broad H3K27me3 訊號，SEACR 仍然優於 MACS2；對於 narrow active marks（H3K4me3、H3K27ac），SEACR 與 MACS2 表現接近，後者甚至略佳。可同時跑兩者取交集。</p>
+</div>
+<div data-lang="en">
+<p>MACS2 assumes uniform Poisson background — reasonable for high-background ChIP-seq, but completely breaks down for CUT&amp;Tag's <strong>near-zero background</strong>: MACS2 calls any random cluster as a peak, producing many false positives.</p>
+<p>The Henikoff lab therefore developed <strong>SEACR (Sparse Enrichment Analysis for CUT&amp;RUN)</strong>, designed for low-background data:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li>Does not estimate local background; instead <strong>ranks signal blocks globally</strong>.</li>
+<li>Uses the IgG control sample's block-max distribution as "false-positive baseline."</li>
+<li>Offers <strong>numeric threshold</strong> mode (e.g., top 1%) or <strong>non-stringent / stringent</strong> modes.</li>
+</ul>
+<p>2025 studies show SEACR still outperforms MACS2 for broad H3K27me3; for narrow active marks (H3K4me3, H3K27ac), SEACR and MACS2 perform comparably, with MACS2 slightly better. Running both and taking the intersection is a common strategy.</p>
+</div>
+</section>
+
+<!-- ===== Section 6: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="CUT&amp;Tag 完整 pipeline" data-en="Complete CUT&amp;Tag Pipeline">CUT&amp;Tag 完整 pipeline</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / SEACR</button><button class="code-tab-btn" onclick="switchTab(this,'r1')">R / Henikoff workflow</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. Alignment with Bowtie2 — CUT&Tag-specific parameters</span>
+bowtie2 --end-to-end --very-sensitive --no-mixed --no-discordant \
+        --phred33 -I <span class="num">10</span> -X <span class="num">700</span> -p <span class="num">8</span> \
+        -x bowtie2_index/hg38 \
+        -1 sample_R1.fq.gz -2 sample_R2.fq.gz \
+        -S sample.sam <span class="num">2</span>&gt; bowtie2_log.txt
+
+<span class="comment"># Spike-in alignment (E.coli) for cross-sample normalization</span>
+bowtie2 --end-to-end --very-sensitive --no-overlap --no-dovetail \
+        --no-mixed --no-discordant --phred33 -I <span class="num">10</span> -X <span class="num">700</span> \
+        -x bowtie2_index/ecoli \
+        -1 sample_R1.fq.gz -2 sample_R2.fq.gz \
+        -S sample_spikein.sam
+
+<span class="comment"># 2. Sort + remove duplicates (optional for CUT&Tag)</span>
+samtools sort -o sample.sorted.bam sample.sam
+samtools index sample.sorted.bam
+
+<span class="comment"># 3. Convert to bedgraph using spike-in scale factor</span>
+seqDepthDouble=$(samtools view -F 0x04 sample_spikein.sam | wc -l)
+seqDepth=$((seqDepthDouble/2))
+scale_factor=$(echo <span class="str">"10000 / $seqDepth"</span> | bc -l)
+
+bedtools genomecov -bg -scale $scale_factor -ibam sample.sorted.bam &gt; sample.bedgraph
+
+<span class="comment"># 4. SEACR peak calling — needs IgG control</span>
+bash SEACR_1.3.sh sample.bedgraph IgG_control.bedgraph \
+     non stringent sample_seacr_peaks
+
+<span class="comment"># Alternative: numeric threshold (top 1%) without IgG</span>
+bash SEACR_1.3.sh sample.bedgraph <span class="num">0.01</span> \
+     non stringent sample_seacr_top1pct
+
+<span class="comment"># 5. MACS2 alternative (for narrow active marks)</span>
+macs2 callpeak -t sample.sorted.bam -c IgG.sorted.bam \
+    -f BAMPE -g hs -n sample --nomodel \
+    -q <span class="num">0.05</span> --keep-dup all
+
+<span class="comment"># 6. Fragment size distribution check (CUT&Tag QC)</span>
+samtools view -F 0x04 sample.sorted.bam | awk -F<span class="str">'\t'</span> <span class="str">'function abs(x){return ((x &lt; 0.0) ? -x : x)} {print abs($9)}'</span> | sort | uniq -c &gt; fragment_size.txt</pre></div>
+
+<div class="code-tab-content" id="r1"><pre><span class="comment"># Henikoff-recommended CUT&Tag downstream R workflow</span>
+<span class="func">library</span>(ggplot2)
+<span class="func">library</span>(GenomicRanges)
+<span class="func">library</span>(chromVAR)
+
+<span class="comment"># 1. QC: fragment size distribution (should show nucleosomal pattern)</span>
+frags &lt;- <span class="func">read.table</span>(<span class="str">"fragment_size.txt"</span>, col.names=<span class="func">c</span>(<span class="str">"count"</span>,<span class="str">"size"</span>))
+<span class="func">ggplot</span>(frags, <span class="func">aes</span>(size, count)) + <span class="func">geom_line</span>() +
+  <span class="func">xlim</span>(<span class="num">0</span>,<span class="num">1000</span>) + <span class="func">labs</span>(title=<span class="str">"Fragment size — should peak around 150-180 bp (mononuc)"</span>)
+
+<span class="comment"># 2. Spike-in normalization scale factor</span>
+spikein_reads &lt;- <span class="func">c</span>(rep1=<span class="num">50000</span>, rep2=<span class="num">45000</span>, IgG=<span class="num">200000</span>)
+scale_factors &lt;- <span class="num">10000</span> / spikein_reads
+
+<span class="comment"># 3. Load SEACR peaks + compute FRiP per replicate</span>
+peaks_r1 &lt;- <span class="func">readPeakFile</span>(<span class="str">"rep1_seacr_peaks.stringent.bed"</span>)
+peaks_r2 &lt;- <span class="func">readPeakFile</span>(<span class="str">"rep2_seacr_peaks.stringent.bed"</span>)
+
+<span class="comment"># Reproducibility: % overlap (CUT&Tag std is &gt; 50% for high-quality)</span>
+ov &lt;- <span class="func">findOverlaps</span>(peaks_r1, peaks_r2)
+reproducibility &lt;- <span class="func">length</span>(<span class="func">unique</span>(<span class="func">queryHits</span>(ov))) / <span class="func">length</span>(peaks_r1)
+
+<span class="comment"># 4. Differential binding (DiffBind works with CUT&Tag too)</span>
+<span class="func">library</span>(DiffBind)
+dba &lt;- <span class="func">dba</span>(sampleSheet = <span class="str">"cuttag_samples.csv"</span>)
+dba &lt;- <span class="func">dba.count</span>(dba, summits=<span class="num">100</span>)
+dba &lt;- <span class="func">dba.normalize</span>(dba, normalize=DBA_NORM_LIB)   <span class="comment"># or DBA_NORM_OFFSETS</span>
+dba &lt;- <span class="func">dba.contrast</span>(dba, categories=DBA_CONDITION)
+dba &lt;- <span class="func">dba.analyze</span>(dba)
+res &lt;- <span class="func">dba.report</span>(dba)
+
+<span class="comment"># 5. TF motif enrichment (chromVAR / ChIPseeker / HOMER)</span>
+peakAnno &lt;- <span class="func">annotatePeak</span>(res, TxDb=TxDb.Hsapiens.UCSC.hg38.knownGene)</pre></div>
+</div>
+
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-lang="zh"><strong>CUT&amp;Tag 不要過度去重：</strong>由於投入量低、PCR cycle 多，duplicate rate 自然高 (10–30%)。若移除全部 duplicates 會嚴重損失訊號。Henikoff 實驗室建議：<strong>保留 high-quality 樣本的 duplicates；只在低訊號 / IgG 控制移除。</strong></span>
+<span data-lang="en"><strong>Don't over-deduplicate CUT&amp;Tag:</strong> Low input + many PCR cycles → naturally high duplicate rate (10–30%). Removing all duplicates wipes out real signal. Henikoff lab recommendation: <strong>keep duplicates in high-quality samples; only remove for low-signal / IgG controls.</strong></span>
+</div></div>
+</section>
+
+<!-- ===== Section 7: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">1. CUT&amp;Tag 的核心融合蛋白是？</p>
+<p data-lang="en">1. The core fusion protein used in CUT&amp;Tag is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. pA-MNase</span><span data-lang="en">A. pA-MNase</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. pA-Cas9</span><span data-lang="en">B. pA-Cas9</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. pA-Tn5 transposase</span><span data-lang="en">C. pA-Tn5 transposase</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. pA-DNase</span><span data-lang="en">D. pA-DNase</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">2. 為什麼 CUT&amp;Tag 適合用 SEACR 而非 MACS2？</p>
+<p data-lang="en">2. Why is SEACR preferred over MACS2 for CUT&amp;Tag?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. SEACR 比較新</span><span data-lang="en">A. SEACR is newer</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. MACS2 假設高背景 Poisson，對 CUT&amp;Tag 的低背景失效</span><span data-lang="en">B. MACS2 assumes Poisson background, breaking down for low-background CUT&amp;Tag</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. SEACR 速度比較快</span><span data-lang="en">C. SEACR is faster</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. MACS2 只能用於 narrow peak</span><span data-lang="en">D. MACS2 only handles narrow peaks</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">3. 對 50,000 個稀有原代細胞做 H3K27ac 定位，最佳選擇？</p>
+<p data-lang="en">3. Best technique for H3K27ac on 50,000 rare primary cells?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. CUT&amp;Tag</span><span data-lang="en">A. CUT&amp;Tag</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 傳統 ChIP-seq</span><span data-lang="en">B. Conventional ChIP-seq</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. WGBS</span><span data-lang="en">C. WGBS</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. Hi-C</span><span data-lang="en">D. Hi-C</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">4. 關於 CUT&amp;Tag 的去重，Henikoff lab 的建議是？</p>
+<p data-lang="en">4. Regarding CUT&amp;Tag deduplication, the Henikoff lab recommendation is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 一律全部移除 duplicate</span><span data-lang="en">A. Always remove all duplicates</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 高品質樣本保留 duplicates，IgG/低訊號才移除</span><span data-lang="en">B. Keep duplicates in high-quality samples; remove only for IgG / low-signal</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 一律不要去重</span><span data-lang="en">C. Never deduplicate</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 只移除 50% duplicates</span><span data-lang="en">D. Remove only 50% of duplicates</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="chipseq.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="ChIP-seq" data-en="ChIP-seq">ChIP-seq</span></a>
+<a href="atacseq.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="ATAC-seq" data-en="ATAC-seq">ATAC-seq</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// Quiz
+const QF={
+  zh:{q1_y:'pA-Tn5 是 CUT&Tag 的核心：protein A 引導抗體 + Tn5 切割並加 adapter。',q1_n:'正確答案：pA-Tn5 transposase。',q2_y:'MACS2 的 Poisson 背景假設在低背景 CUT&Tag 失效，會產生大量假陽性。',q2_n:'正確答案：MACS2 假設高背景。',q3_y:'CUT&Tag 細胞需求最低 (100–60K)，背景低、解析度高，最適合稀有樣本。',q3_n:'正確答案：CUT&Tag。',q4_y:'CUT&Tag 因低投入 / 多 PCR cycle，duplicates 含真實訊號；高品質樣本不應去除。',q4_n:'正確答案：B。'},
+  en:{q1_y:'pA-Tn5 is CUT&Tag\'s core: protein A guides antibody + Tn5 cleaves and adds adapters.',q1_n:'Correct answer: pA-Tn5 transposase.',q2_y:'MACS2\'s Poisson background assumption fails for low-background CUT&Tag, causing false positives.',q2_n:'Correct answer: MACS2 assumes high background.',q3_y:'CUT&Tag has the lowest cell requirement (100–60K) with low background and high resolution — best for rare samples.',q3_n:'Correct answer: CUT&Tag.',q4_y:'CUT&Tag\'s low input + many PCR cycles mean duplicates contain real signal; keep them in high-quality samples.',q4_n:'Correct answer: B.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

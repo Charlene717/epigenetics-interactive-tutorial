@@ -1,0 +1,251 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>References — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html" class="active">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">REFERENCES</div>
+<h1 data-zh="參考文獻與資源" data-en="References &amp; Resources">參考文獻與資源</h1>
+<p class="subtitle" data-lang="zh">關鍵文獻、官方文件、最佳實踐綜述、公開資料庫的完整索引。</p>
+<p class="subtitle" data-lang="en">Curated index of key papers, official documentation, best-practice reviews, and public databases.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 0: Top recommended reviews ===== -->
+<section class="section">
+<div class="section-label" data-zh="重點推薦" data-en="TOP PICKS">重點推薦</h2>
+<h2 data-zh="必讀總體性綜述" data-en="Essential Field-Wide Reviews">必讀總體性綜述</h2>
+
+<ul class="ref-list">
+<li><strong>Allis &amp; Jenuwein (2016)</strong> The molecular hallmarks of epigenetic control. <em>Nature Reviews Genetics</em>. <a href="https://doi.org/10.1038/nrg.2016.59">doi:10.1038/nrg.2016.59</a> — <span data-lang="zh">經典：表觀遺傳學分子機制的權威綜述。</span><span data-lang="en">Classic: authoritative review of epigenetic molecular mechanisms.</span></li>
+<li><strong>Stricker et al. (2017)</strong> From profiles to function in epigenomics. <em>Nature Reviews Genetics</em>. <a href="https://doi.org/10.1038/nrg.2016.138">doi:10.1038/nrg.2016.138</a> — <span data-lang="zh">表觀基因組學從訊號到功能的方法論。</span><span data-lang="en">Methodology from profiles to function in epigenomics.</span></li>
+<li><strong>Single-cell best practices (2024)</strong> Heumos et al. <em>Nature Reviews Genetics</em>. <a href="https://www.sc-best-practices.org/">sc-best-practices.org</a> — <span data-lang="zh">單細胞分析最新最完整的最佳實踐指南。</span><span data-lang="en">Most comprehensive up-to-date best-practice guide for single-cell analysis.</span></li>
+<li><strong>Bock et al. (2022)</strong> High-content CRISPR screening. <em>Nature Reviews Methods Primers</em>. <a href="https://doi.org/10.1038/s43586-021-00093-4">doi:10.1038/s43586-021-00093-4</a> — <span data-lang="zh">結合 CRISPR + epigenome 的功能性篩選。</span><span data-lang="en">Functional screens combining CRISPR + epigenome.</span></li>
+</ul>
+</section>
+
+<!-- ===== Unit 0 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 0" data-en="Unit 0">Unit 0</h2>
+<h2 data-zh="表觀遺傳學概論" data-en="Introduction to Epigenetics">表觀遺傳學概論</h2>
+<ul class="ref-list">
+<li><strong>Waddington CH (1942)</strong> The epigenotype. <em>Endeavour</em> 1:18–20. — <span data-lang="zh">"epigenetics" 一詞最早出處。</span><span data-lang="en">Original coining of "epigenetics".</span></li>
+<li><strong>Riggs AD (1975)</strong> X inactivation, differentiation, and DNA methylation. <em>Cytogenet Cell Genet</em>. — <span data-lang="zh">提出 DNA 甲基化作為調控機制。</span><span data-lang="en">Proposed DNA methylation as a regulatory mechanism.</span></li>
+<li><strong>Roadmap Epigenomics Consortium (2015)</strong> Integrative analysis of 111 reference human epigenomes. <em>Nature</em>. <a href="https://doi.org/10.1038/nature14248">doi:10.1038/nature14248</a></li>
+<li><strong>ENCODE (2020)</strong> Expanded encyclopaedias of DNA elements. <em>Nature</em>. <a href="https://doi.org/10.1038/s41586-020-2493-4">doi:10.1038/s41586-020-2493-4</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 1 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 1" data-en="Unit 1">Unit 1</h2>
+<h2 data-zh="DNA 甲基化 (WGBS / RRBS)" data-en="DNA Methylation (WGBS / RRBS)">DNA 甲基化 (WGBS / RRBS)</h2>
+<ul class="ref-list">
+<li><strong>Krueger &amp; Andrews (2011)</strong> Bismark: A flexible aligner and methylation caller. <em>Bioinformatics</em>. <a href="https://doi.org/10.1093/bioinformatics/btr167">doi:10.1093/bioinformatics/btr167</a> — Bismark 原始論文。</li>
+<li><strong>Akalin et al. (2012)</strong> methylKit: a comprehensive R package for DNA methylation. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/gb-2012-13-10-r87">doi:10.1186/gb-2012-13-10-r87</a></li>
+<li><strong>Feng et al. (2014)</strong> A Bayesian hierarchical model: DSS. <em>Nucleic Acids Research</em>. <a href="https://doi.org/10.1093/nar/gku154">doi:10.1093/nar/gku154</a></li>
+<li><strong>Vaisvila et al. (2021)</strong> Enzymatic methyl sequencing (EM-seq). <em>Genome Research</em>. <a href="https://doi.org/10.1101/gr.266551.120">doi:10.1101/gr.266551.120</a> — EM-seq 取代 bisulfite 的關鍵論文。</li>
+<li><strong>ENCODE WGBS Data Standards</strong> — <a href="https://www.encodeproject.org/data-standards/wgbs/">encodeproject.org/data-standards/wgbs</a></li>
+<li><strong>Bismark</strong> — <a href="https://www.bioinformatics.babraham.ac.uk/projects/bismark/">官方文件</a></li>
+<li><strong>methylKit</strong> Bioconductor — <a href="https://bioconductor.org/packages/methylKit/">vignette</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 2 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 2" data-en="Unit 2">Unit 2</h2>
+<h2 data-zh="甲基化晶片 (450K / EPIC)" data-en="Methylation Arrays (450K / EPIC)">甲基化晶片 (450K / EPIC)</h2>
+<ul class="ref-list">
+<li><strong>Aryee et al. (2014)</strong> minfi: a flexible and comprehensive Bioconductor package. <em>Bioinformatics</em>. <a href="https://doi.org/10.1093/bioinformatics/btu049">doi:10.1093/bioinformatics/btu049</a></li>
+<li><strong>Tian et al. (2017)</strong> ChAMP: updated methylation analysis pipeline. <em>Bioinformatics</em>. <a href="https://doi.org/10.1093/bioinformatics/btx513">doi:10.1093/bioinformatics/btx513</a></li>
+<li><strong>Du et al. (2010)</strong> Comparison of Beta-value and M-value methods. <em>BMC Bioinformatics</em>. <a href="https://doi.org/10.1186/1471-2105-11-587">doi:10.1186/1471-2105-11-587</a> — M-value 經典文獻。</li>
+<li><strong>Houseman et al. (2012)</strong> DNA methylation arrays as surrogate measures of cell mixture. <em>BMC Bioinformatics</em>. <a href="https://doi.org/10.1186/1471-2105-13-86">doi:10.1186/1471-2105-13-86</a></li>
+<li><strong>Horvath (2013)</strong> DNA methylation age of human tissues and cell types. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/gb-2013-14-10-r115">doi:10.1186/gb-2013-14-10-r115</a> — 經典 epigenetic clock。</li>
+<li><strong>Pidsley et al. (2016)</strong> Critical evaluation of EPIC array. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/s13059-016-1066-1">doi:10.1186/s13059-016-1066-1</a> — Probe blacklist 來源。</li>
+<li><strong>Kaur et al. (2023)</strong> Comprehensive evaluation of the Infinium EPIC v2.0 BeadChip. <em>Epigenetics &amp; Chromatin</em>.</li>
+</ul>
+</section>
+
+<!-- ===== Unit 3 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 3" data-en="Unit 3">Unit 3</h2>
+<h2 data-zh="ChIP-seq" data-en="ChIP-seq">ChIP-seq</h2>
+<ul class="ref-list">
+<li><strong>Johnson et al. (2007)</strong> Genome-wide mapping of in vivo protein-DNA interactions. <em>Science</em>. <a href="https://doi.org/10.1126/science.1141319">doi:10.1126/science.1141319</a> — ChIP-seq 開創性論文。</li>
+<li><strong>Zhang et al. (2008)</strong> Model-based analysis of ChIP-seq (MACS). <em>Genome Biology</em>. <a href="https://doi.org/10.1186/gb-2008-9-9-r137">doi:10.1186/gb-2008-9-9-r137</a> — MACS 原始論文。</li>
+<li><strong>Landt et al. (2012)</strong> ChIP-seq guidelines and practices of the ENCODE/modENCODE consortia. <em>Genome Research</em>. <a href="https://doi.org/10.1101/gr.136184.111">doi:10.1101/gr.136184.111</a> — 必讀 ENCODE 標準。</li>
+<li><strong>Li et al. (2011)</strong> Measuring reproducibility of high-throughput experiments (IDR). <em>Annals of Applied Statistics</em>. <a href="https://doi.org/10.1214/11-AOAS466">doi:10.1214/11-AOAS466</a></li>
+<li><strong>Heinz et al. (2010)</strong> Simple combinations of lineage-determining TFs (HOMER). <em>Molecular Cell</em>. <a href="https://doi.org/10.1016/j.molcel.2010.05.004">doi:10.1016/j.molcel.2010.05.004</a></li>
+<li><strong>Ross-Innes et al. (2012)</strong> Differential oestrogen receptor binding analysis (DiffBind). <em>Nature</em>. <a href="https://doi.org/10.1038/nature10730">doi:10.1038/nature10730</a></li>
+<li><strong>MACS2/3</strong> — <a href="https://github.com/macs3-project/MACS">github.com/macs3-project/MACS</a></li>
+<li><strong>nf-core/chipseq</strong> — <a href="https://nf-co.re/chipseq">nf-co.re/chipseq</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 4 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 4" data-en="Unit 4">Unit 4</h2>
+<h2 data-zh="CUT&amp;RUN / CUT&amp;Tag" data-en="CUT&amp;RUN / CUT&amp;Tag">CUT&amp;RUN / CUT&amp;Tag</h2>
+<ul class="ref-list">
+<li><strong>Skene &amp; Henikoff (2017)</strong> An efficient targeted nuclease strategy for high-resolution mapping (CUT&amp;RUN). <em>eLife</em>. <a href="https://doi.org/10.7554/eLife.21856">doi:10.7554/eLife.21856</a> — CUT&amp;RUN 開創性論文。</li>
+<li><strong>Kaya-Okur et al. (2019)</strong> CUT&amp;Tag for efficient epigenomic profiling. <em>Nature Communications</em>. <a href="https://doi.org/10.1038/s41467-019-09982-5">doi:10.1038/s41467-019-09982-5</a> — CUT&amp;Tag 原始論文。</li>
+<li><strong>Meers et al. (2019)</strong> SEACR: peak caller for CUT&amp;RUN. <em>Epigenetics &amp; Chromatin</em>. <a href="https://doi.org/10.1186/s13072-019-0287-4">doi:10.1186/s13072-019-0287-4</a></li>
+<li><strong>Henikoff Protocols.io</strong> — <a href="https://www.protocols.io/researchers/steven-henikoff/protocols">protocols.io/researchers/steven-henikoff</a> — 最權威實驗 SOP。</li>
+<li><strong>2025 Nature Comm.</strong> CUT&amp;Tag recovers up to half of ENCODE ChIP-seq histone acetylation peaks. <a href="https://www.nature.com/articles/s41467-025-58137-2">nature.com/articles/s41467-025-58137-2</a></li>
+<li><strong>nf-core/cutandrun</strong> — <a href="https://nf-co.re/cutandrun">nf-co.re/cutandrun</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 5 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 5" data-en="Unit 5">Unit 5</h2>
+<h2 data-zh="ATAC-seq" data-en="ATAC-seq">ATAC-seq</h2>
+<ul class="ref-list">
+<li><strong>Buenrostro et al. (2013)</strong> Transposition of native chromatin (ATAC-seq). <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.2688">doi:10.1038/nmeth.2688</a> — ATAC-seq 原始論文。</li>
+<li><strong>Corces et al. (2017)</strong> OMNI-ATAC: An improved ATAC-seq protocol. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.4396">doi:10.1038/nmeth.4396</a> — 大幅降低 mtDNA reads。</li>
+<li><strong>Yan et al. (2020)</strong> From reads to insight: ATAC-seq guide. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/s13059-020-1929-3">doi:10.1186/s13059-020-1929-3</a> — 全流程 best practices。</li>
+<li><strong>Bentsen et al. (2020)</strong> TOBIAS: TF footprinting in ATAC-seq. <em>Nature Communications</em>. <a href="https://doi.org/10.1038/s41467-020-18035-1">doi:10.1038/s41467-020-18035-1</a></li>
+<li><strong>Schep et al. (2017)</strong> chromVAR: inferring TF-associated accessibility. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.4401">doi:10.1038/nmeth.4401</a></li>
+<li><strong>nf-core/atacseq</strong> — <a href="https://nf-co.re/atacseq">nf-co.re/atacseq</a> — 主流標準化流程。</li>
+<li><strong>HoppeSyler ATAC-seq Best Practices 2025/26</strong> — <a href="https://www.hoppesyler.com/bioinformatics/resources/guides/atac-seq-best-practices-2026.html">線上指南</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 6 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 6" data-en="Unit 6">Unit 6</h2>
+<h2 data-zh="Hi-C / 3D 基因組" data-en="Hi-C / 3D Genome">Hi-C / 3D 基因組</h2>
+<ul class="ref-list">
+<li><strong>Lieberman-Aiden et al. (2009)</strong> Comprehensive mapping of long-range interactions (Hi-C). <em>Science</em>. <a href="https://doi.org/10.1126/science.1181369">doi:10.1126/science.1181369</a> — Hi-C 開創性論文。</li>
+<li><strong>Rao et al. (2014)</strong> A 3D map of the human genome at kilobase resolution. <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2014.11.021">doi:10.1016/j.cell.2014.11.021</a> — Loop / TAD 經典。</li>
+<li><strong>Dixon et al. (2012)</strong> Topological domains in mammalian genomes. <em>Nature</em>. <a href="https://doi.org/10.1038/nature11082">doi:10.1038/nature11082</a> — TADs 發現。</li>
+<li><strong>Hsieh et al. (2015)</strong> Micro-C XL. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.3633">doi:10.1038/nmeth.3633</a></li>
+<li><strong>Servant et al. (2015)</strong> HiC-Pro. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/s13059-015-0831-x">doi:10.1186/s13059-015-0831-x</a></li>
+<li><strong>Durand et al. (2016)</strong> Juicer Provides a One-Click System. <em>Cell Systems</em>. <a href="https://doi.org/10.1016/j.cels.2016.07.002">doi:10.1016/j.cels.2016.07.002</a></li>
+<li><strong>Open2C / cooler / cooltools</strong> — <a href="https://github.com/open2c">github.com/open2c</a> — 現代 Hi-C 分析標準工具鏈。</li>
+<li><strong>4D Nucleome Project</strong> — <a href="https://www.4dnucleome.org/">4dnucleome.org</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 7 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 7" data-en="Unit 7">Unit 7</h2>
+<h2 data-zh="單細胞表觀基因組學" data-en="Single-Cell Epigenomics">單細胞表觀基因組學</h2>
+<ul class="ref-list">
+<li><strong>Buenrostro et al. (2015)</strong> Single-cell chromatin accessibility (scATAC-seq). <em>Nature</em>. <a href="https://doi.org/10.1038/nature14590">doi:10.1038/nature14590</a></li>
+<li><strong>Cusanovich et al. (2015)</strong> Combinatorial sci-ATAC-seq. <em>Science</em>. <a href="https://doi.org/10.1126/science.aab1601">doi:10.1126/science.aab1601</a></li>
+<li><strong>Stuart et al. (2021)</strong> Single-cell chromatin state analysis with Signac. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/s41592-021-01282-5">doi:10.1038/s41592-021-01282-5</a></li>
+<li><strong>Granja et al. (2021)</strong> ArchR: scalable single-cell chromatin analysis. <em>Nature Genetics</em>. <a href="https://doi.org/10.1038/s41588-021-00790-6">doi:10.1038/s41588-021-00790-6</a></li>
+<li><strong>Zhang et al. (2024)</strong> SnapATAC2 for single-cell omics analysis. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/s41592-023-02139-9">doi:10.1038/s41592-023-02139-9</a></li>
+<li><strong>Squair et al. (2024)</strong> Best practices for differential accessibility analysis. <em>Nature Communications</em>. <a href="https://doi.org/10.1038/s41467-024-53089-5">doi:10.1038/s41467-024-53089-5</a></li>
+<li><strong>Luo et al. (2017)</strong> snmC-seq2: single-cell DNA methylome. <em>Nature Methods</em>. — snmC-seq2 原始論文。</li>
+<li><strong>Single-cell best practices</strong> — <a href="https://www.sc-best-practices.org/chromatin_accessibility/introduction.html">sc-best-practices.org</a></li>
+</ul>
+</section>
+
+<!-- ===== Unit 8 ===== -->
+<section class="section">
+<div class="section-label" data-zh="Unit 8" data-en="Unit 8">Unit 8</h2>
+<h2 data-zh="多體學整合" data-en="Multi-Omics Integration">多體學整合</h2>
+<ul class="ref-list">
+<li><strong>Ernst &amp; Kellis (2012)</strong> ChromHMM: automating chromatin state discovery. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.1906">doi:10.1038/nmeth.1906</a></li>
+<li><strong>Hoffman et al. (2012)</strong> Segway: integrative annotation. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/nmeth.1937">doi:10.1038/nmeth.1937</a></li>
+<li><strong>Fulco et al. (2019)</strong> Activity-by-Contact model (ABC). <em>Nature Genetics</em>. <a href="https://doi.org/10.1038/s41588-019-0538-0">doi:10.1038/s41588-019-0538-0</a></li>
+<li><strong>Argelaguet et al. (2020)</strong> MOFA+: multimodal factor analysis. <em>Genome Biology</em>. <a href="https://doi.org/10.1186/s13059-020-02015-1">doi:10.1186/s13059-020-02015-1</a></li>
+<li><strong>Hao et al. (2021)</strong> Integrated analysis of multimodal single-cell data (Seurat WNN). <em>Cell</em>. <a href="https://doi.org/10.1016/j.cell.2021.04.048">doi:10.1016/j.cell.2021.04.048</a></li>
+<li><strong>Bravo González-Blas et al. (2023)</strong> SCENIC+ for single-cell multiome. <em>Nature Methods</em>. <a href="https://doi.org/10.1038/s41592-023-01938-4">doi:10.1038/s41592-023-01938-4</a></li>
+<li><strong>Kamimoto et al. (2023)</strong> CellOracle: dissecting cell identity via network inference. <em>Nature</em>. <a href="https://doi.org/10.1038/s41586-022-05688-9">doi:10.1038/s41586-022-05688-9</a></li>
+</ul>
+</section>
+
+<!-- ===== Public Databases ===== -->
+<section class="section">
+<div class="section-label" data-zh="公開資料庫" data-en="PUBLIC DATABASES">公開資料庫</h2>
+<h2 data-zh="必收藏的公開資料庫" data-en="Public Databases to Bookmark">必收藏的公開資料庫</h2>
+
+<div class="glossary-list">
+<div class="glossary-item"><strong>ENCODE</strong> <a href="https://www.encodeproject.org/">encodeproject.org</a> — <span data-lang="zh">標準化的人/小鼠 ChIP-seq、ATAC-seq、WGBS。</span><span data-lang="en">Standardized human/mouse ChIP-seq, ATAC-seq, WGBS.</span></div>
+<div class="glossary-item"><strong>Roadmap Epigenomics</strong> <a href="http://www.roadmapepigenomics.org/">roadmapepigenomics.org</a> — <span data-lang="zh">127 人類組織完整表觀組合資料。</span><span data-lang="en">Complete epigenome of 127 human tissues.</span></div>
+<div class="glossary-item"><strong>SCREEN / cCRE</strong> <a href="https://screen.encodeproject.org/">screen.encodeproject.org</a> — <span data-lang="zh">1M+ candidate cis-regulatory elements。</span><span data-lang="en">1M+ candidate cis-regulatory elements.</span></div>
+<div class="glossary-item"><strong>4D Nucleome</strong> <a href="https://data.4dnucleome.org/">data.4dnucleome.org</a> — <span data-lang="zh">3D 基因組學旗艦資料。</span><span data-lang="en">Flagship 3D genomics data portal.</span></div>
+<div class="glossary-item"><strong>GEO</strong> <a href="https://www.ncbi.nlm.nih.gov/geo/">ncbi.nlm.nih.gov/geo</a> — <span data-lang="zh">NCBI 公開的 epigenome 文獻配套數據。</span><span data-lang="en">NCBI repository of paper-associated epigenome data.</span></div>
+<div class="glossary-item"><strong>JASPAR</strong> <a href="https://jaspar.genereg.net/">jaspar.genereg.net</a> — <span data-lang="zh">TF motif PWM 資料庫。</span><span data-lang="en">TF motif PWM database.</span></div>
+<div class="glossary-item"><strong>GTEx</strong> <a href="https://www.gtexportal.org/">gtexportal.org</a> — <span data-lang="zh">含 ATAC-seq + RNA-seq 多組織。</span><span data-lang="en">Multi-tissue ATAC-seq + RNA-seq.</span></div>
+<div class="glossary-item"><strong>TCGA</strong> <a href="https://portal.gdc.cancer.gov/">portal.gdc.cancer.gov</a> — <span data-lang="zh">33 種癌型 EPIC array + RNA + WGS。</span><span data-lang="en">33 cancer types: EPIC array + RNA + WGS.</span></div>
+<div class="glossary-item"><strong>Human Cell Atlas</strong> <a href="https://www.humancellatlas.org/">humancellatlas.org</a> — <span data-lang="zh">單細胞 multiome 全身圖譜。</span><span data-lang="en">Whole-body single-cell multiome atlas.</span></div>
+<div class="glossary-item"><strong>EpiMap</strong> <a href="https://compbio.mit.edu/epimap/">compbio.mit.edu/epimap</a> — <span data-lang="zh">833 樣本 imputed epigenome reference。</span><span data-lang="en">833-sample imputed epigenome reference.</span></div>
+<div class="glossary-item"><strong>UCSC Genome Browser</strong> <a href="https://genome.ucsc.edu/">genome.ucsc.edu</a> — <span data-lang="zh">最廣用的視覺化平台。</span><span data-lang="en">Most widely used visualization platform.</span></div>
+<div class="glossary-item"><strong>Cistrome DB</strong> <a href="http://cistrome.org/db/">cistrome.org/db</a> — <span data-lang="zh">25,000+ ChIP-seq / ATAC-seq processed。</span><span data-lang="en">25,000+ processed ChIP-seq / ATAC-seq.</span></div>
+</div>
+</section>
+
+<!-- ===== Pipelines + Communities ===== -->
+<section class="section">
+<div class="section-label" data-zh="工具與社群" data-en="PIPELINES &amp; COMMUNITIES">工具與社群</h2>
+<h2 data-zh="主流分析流程與社群" data-en="Mainstream Pipelines &amp; Communities">主流分析流程與社群</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>📦 <span data-zh="標準化 pipelines" data-en="Standard pipelines">標準化 pipelines</span></h4>
+<ul style="margin:6px 0 0 16px;line-height:1.85;font-size:.92rem">
+<li><strong>nf-core</strong> — <a href="https://nf-co.re/">nf-co.re</a>（atacseq, chipseq, methylseq, hic, cutandrun）</li>
+<li><strong>Snakemake-Workflows</strong> — <a href="https://github.com/snakemake-workflows">github.com/snakemake-workflows</a></li>
+<li><strong>ENCODE pipelines</strong> — <a href="https://github.com/ENCODE-DCC">github.com/ENCODE-DCC</a></li>
+<li><strong>Cell Ranger ATAC / Multiome</strong> — 10x Genomics</li>
+</ul>
+</div>
+
+<div class="card"><h4>💬 <span data-zh="社群與論壇" data-en="Communities">社群與論壇</span></h4>
+<ul style="margin:6px 0 0 16px;line-height:1.85;font-size:.92rem">
+<li><strong>Biostars</strong> — <a href="https://www.biostars.org/">biostars.org</a>（生物資訊主流問答）</li>
+<li><strong>Bioconductor support</strong> — <a href="https://support.bioconductor.org/">support.bioconductor.org</a></li>
+<li><strong>Seqanswers</strong> — <a href="http://seqanswers.com/">seqanswers.com</a></li>
+<li><strong>Twitter/X bioinformatics community</strong>（#bioinformatics, #epigenetics）</li>
+</ul>
+</div>
+
+<div class="card"><h4>🎓 <span data-zh="優質課程 / 教學" data-en="Quality courses">優質課程</span></h4>
+<ul style="margin:6px 0 0 16px;line-height:1.85;font-size:.92rem">
+<li><strong>NBIS Epigenomics Workshop</strong> — <a href="https://nbis-workshop-epigenomics.readthedocs.io/">readthedocs</a></li>
+<li><strong>Cold Spring Harbor: Computational Genomics</strong></li>
+<li><strong>Galaxy Training Network</strong> — <a href="https://training.galaxyproject.org/">training.galaxyproject.org</a></li>
+<li><strong>Single-cell Best Practices Book</strong> — <a href="https://www.sc-best-practices.org/">sc-best-practices.org</a></li>
+</ul>
+</div>
+
+<div class="card"><h4>📰 <span data-zh="持續追蹤的期刊" data-en="Journals to follow">追蹤期刊</span></h4>
+<ul style="margin:6px 0 0 16px;line-height:1.85;font-size:.92rem">
+<li><em>Nature Reviews Genetics</em>, <em>Nature Methods</em>, <em>Nature Communications</em></li>
+<li><em>Genome Biology</em>, <em>Genome Research</em>, <em>Cell Systems</em></li>
+<li><em>Epigenetics &amp; Chromatin</em>, <em>Clinical Epigenetics</em></li>
+<li>bioRxiv preprints — <a href="https://www.biorxiv.org/">biorxiv.org</a></li>
+</ul>
+</div>
+</div>
+</section>
+
+<nav class="page-nav">
+<a href="integration.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="多體學整合分析" data-en="Multi-Omics Integration">多體學整合分析</span></a>
+<a href="index.html"><span class="nav-dir" data-zh="🏠 回到首頁" data-en="🏠 Back to Home">🏠 回到首頁</span><span class="nav-title" data-zh="教學首頁" data-en="Tutorial Hub">教學首頁</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+</script>
+</body></html>

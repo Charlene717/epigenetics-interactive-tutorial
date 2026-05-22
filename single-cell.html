@@ -1,0 +1,405 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 7: Single-cell Epigenomics — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html" class="active">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 7 / 9</div>
+<h1 data-zh="單細胞表觀基因組學" data-en="Single-Cell Epigenomics">單細胞表觀基因組學</h1>
+<p class="subtitle" data-lang="zh">在每一個細胞身上同時讀出 chromatin、methylation、3D 接觸——揭開細胞異質性。</p>
+<p class="subtitle" data-lang="en">Read chromatin, methylation, and 3D contacts in every single cell — uncovering heterogeneity.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Overview ===== -->
+<section class="section">
+<div class="section-label" data-zh="技術全景" data-en="LANDSCAPE">技術全景</h2>
+<h2 data-zh="單細胞表觀基因組技術一覽" data-en="Single-Cell Epigenomic Technologies">單細胞表觀基因組技術一覽</h2>
+<div data-lang="zh">
+<p>單細胞層級的表觀分析比 scRNA-seq 更加稀疏與挑戰：一個 diploid 細胞每個位點僅有 0 / 1 / 2 個訊號分子，且大多數位點根本沒有讀數。</p>
+</div>
+<div data-lang="en">
+<p>Single-cell epigenomic profiling is even more sparse and challenging than scRNA-seq: a diploid cell has only 0 / 1 / 2 signal molecules per locus, and most loci have no reads at all.</p>
+</div>
+
+<table class="comp-table">
+<thead><tr><th data-zh="技術" data-en="Technology">技術</th><th data-zh="模態" data-en="Modality">模態</th><th data-zh="平台" data-en="Platform">平台</th><th data-zh="細胞 / 實驗" data-en="Cells / run">細胞數</th></tr></thead>
+<tbody>
+<tr><td><strong>scATAC-seq</strong></td><td data-zh="染色質可及性" data-en="Chromatin accessibility">染色質可及性</td><td>10x Genomics Chromium / SHARE-seq / sci-ATAC-seq</td><td>1K – 100K</td></tr>
+<tr><td><strong>snmC-seq2/3</strong></td><td data-zh="DNA 甲基化 (全基因組)" data-en="DNA methylation (genome-wide)">DNA 甲基化</td><td>Plate-based</td><td>1K – 50K</td></tr>
+<tr><td><strong>scCUT&amp;Tag</strong></td><td data-zh="組蛋白修飾 / TF" data-en="Histone mod / TF">組蛋白修飾</td><td>10x Multiome / Plate</td><td>500 – 20K</td></tr>
+<tr><td><strong>sciCAR / SHARE-seq / Multiome</strong></td><td data-zh="scATAC + scRNA" data-en="scATAC + scRNA">scATAC + scRNA</td><td>10x Multiome / SHARE-seq</td><td>1K – 50K</td></tr>
+<tr><td><strong>Paired-Tag / CoTECH</strong></td><td data-zh="scCUT&amp;Tag + scRNA" data-en="scCUT&amp;Tag + scRNA">組蛋白 + 表達</td><td>Plate</td><td>1K – 10K</td></tr>
+<tr><td><strong>scHi-C / Methyl-HiC</strong></td><td data-zh="3D + methylation" data-en="3D + methylation">3D 接觸</td><td>Plate</td><td>~100 – 5K</td></tr>
+</tbody></table>
+
+<div class="callout tip"><span class="callout-icon">⭐</span><div>
+<span data-lang="zh"><strong>當前主流：</strong>2024–2025 年最常見的 platform 是 <strong>10x Genomics Multiome (scRNA + scATAC 同步)</strong>，因實驗成熟、商業化套裝、與分析工具（Signac、ArchR、Seurat v5）全面支援。</span>
+<span data-lang="en"><strong>Current mainstream:</strong> The most common 2024–2025 platform is <strong>10x Genomics Multiome (joint scRNA + scATAC)</strong> due to mature protocol, commercial kits, and analysis support (Signac, ArchR, Seurat v5).</span>
+</div></div>
+</section>
+
+<!-- ===== Section 2: scATAC-seq workflow ===== -->
+<section class="section">
+<div class="section-label" data-zh="scATAC-seq 流程" data-en="scATAC-seq WORKFLOW">scATAC-seq 流程</h2>
+<h2 data-zh="scATAC-seq 標準分析流程" data-en="Standard scATAC-seq Analysis Pipeline">scATAC-seq 標準分析流程</h2>
+
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① Raw data → fragments file" data-en="① Raw data → fragments file">① Raw data → fragments file</h4>
+<div data-lang="zh"><p>10x 數據用 <strong>Cell Ranger ATAC</strong> 處理，輸出每細胞的 <code>fragments.tsv.gz</code>（每行：chrom, start, end, barcode, count）。這是後續所有分析的核心輸入。</p></div>
+<div data-lang="en"><p>For 10x data, use <strong>Cell Ranger ATAC</strong> to produce per-cell <code>fragments.tsv.gz</code> (each row: chrom, start, end, barcode, count). This is the input for all downstream analysis.</p></div>
+</div>
+
+<div class="workflow-step" data-step="2"><h4 data-zh="② Cell-level QC" data-en="② Cell-level QC">② Cell-level QC</h4>
+<div data-lang="zh">關鍵單細胞 QC 指標：
+<ul style="margin:6px 0 6px 22px;line-height:1.7">
+<li><strong>TSS enrichment per cell</strong>（&gt; 4 為合格）</li>
+<li><strong>Nucleosome banding ratio</strong>（mono / NFR）</li>
+<li><strong>Fragments per cell</strong>（1K–50K）</li>
+<li><strong>Blacklist ratio</strong>（&lt; 5%）</li>
+<li><strong>FRiP per cell</strong>（&gt; 15%）</li>
+</ul>
+ArchR 與 Signac 都提供一鍵 QC 視覺化。</div>
+<div data-lang="en">Key single-cell QC metrics:
+<ul style="margin:6px 0 6px 22px;line-height:1.7">
+<li><strong>TSS enrichment per cell</strong> (&gt; 4 acceptable)</li>
+<li><strong>Nucleosome banding ratio</strong> (mono / NFR)</li>
+<li><strong>Fragments per cell</strong> (1K–50K)</li>
+<li><strong>Blacklist ratio</strong> (&lt; 5%)</li>
+<li><strong>FRiP per cell</strong> (&gt; 15%)</li>
+</ul>
+ArchR and Signac both provide one-click QC plots.</div>
+</div>
+
+<div class="workflow-step" data-step="3"><h4 data-zh="③ Doublet detection" data-en="③ Doublet detection">③ Doublet detection</h4>
+<div data-lang="zh"><p>使用 <strong>ArchR addDoubletScores</strong>（模擬 doublets，比相似度）或 <strong>AMULET</strong>（基於 fragment overlap，更快）。Doublets 在 scATAC 與 scRNA 一樣重要。</p></div>
+<div data-lang="en"><p>Use <strong>ArchR addDoubletScores</strong> (simulates doublets and computes similarity) or <strong>AMULET</strong> (fragment-overlap-based, faster). Doublets matter as much as in scRNA-seq.</p></div>
+</div>
+
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Peak calling (pseudobulk)" data-en="④ Peak calling (pseudobulk)">④ Peak calling (pseudobulk)</h4>
+<div data-lang="zh"><p>單細胞 peak calling 不可行（訊號太稀疏）→ 先做粗略 clustering，然後對每群 pseudobulk fragments 跑 MACS2。整合成 <strong>consensus peak set</strong>。</p></div>
+<div data-lang="en"><p>Single-cell peak calling is infeasible (too sparse) → cluster coarsely first, then run MACS2 on each cluster's pseudobulk fragments. Merge into a <strong>consensus peak set</strong>.</p></div>
+</div>
+
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ TF-IDF + LSI dimensionality reduction" data-en="⑤ TF-IDF + LSI dimensionality reduction">⑤ TF-IDF + LSI dimensionality reduction</h4>
+<div data-lang="zh"><p>scATAC 數據是 cell × peak 的 binary 矩陣。<strong>TF-IDF (Term Frequency-Inverse Document Frequency)</strong> 正規化來自文字探勘：強調稀有 peak。再做 <strong>SVD/LSI</strong>（latent semantic indexing）取得低維表示。<strong>注意：</strong>第一 PC 通常與 sequencing depth 高度相關，<strong>應排除</strong>。</p></div>
+<div data-lang="en"><p>scATAC data is a binary cell × peak matrix. <strong>TF-IDF normalization</strong> (from text mining) emphasizes rare peaks. Then <strong>SVD/LSI</strong> for low-dim embedding. <strong>Caveat:</strong> the first PC is often correlated with sequencing depth and <strong>should be excluded</strong>.</p></div>
+</div>
+
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ Clustering + UMAP" data-en="⑥ Clustering + UMAP">⑥ Clustering + UMAP</h4>
+<div data-lang="zh"><p>在 LSI 空間建 nearest-neighbor graph，跑 Louvain/Leiden 找 cluster；UMAP 降到 2D 視覺化。流程與 scRNA-seq 相似。</p></div>
+<div data-lang="en"><p>Build a k-NN graph in LSI space, run Louvain/Leiden clustering, UMAP for 2D visualization. Same logic as scRNA-seq.</p></div>
+</div>
+
+<div class="workflow-step" data-step="7"><h4 data-zh="⑦ Gene activity scores" data-en="⑦ Gene activity scores">⑦ Gene activity scores</h4>
+<div data-lang="zh"><p>把每個基因附近（如 promoter ± 2 kb + gene body）的 accessibility 加總，得到「<strong>gene activity score</strong>」——讓 scATAC 可以模擬出像 scRNA 的「表達」訊號，方便比對 marker genes 與 reference。Signac / ArchR 都內建。</p></div>
+<div data-lang="en"><p>Sum accessibility within a gene-proximal window (e.g., promoter ± 2 kb + gene body) to derive a "<strong>gene activity score</strong>" — letting scATAC mimic scRNA "expression" for comparing marker genes / references. Built into Signac and ArchR.</p></div>
+</div>
+
+<div class="workflow-step" data-step="8"><h4 data-zh="⑧ TF motif enrichment per cell" data-en="⑧ TF motif enrichment per cell">⑧ TF motif enrichment per cell</h4>
+<div data-lang="zh"><p>使用 <strong>chromVAR</strong> 計算每個 TF motif 在每個細胞中的「deviation score」，即可在 UMAP 上著色 TF 活性，找出 cluster-specific TFs。</p></div>
+<div data-lang="en"><p>Use <strong>chromVAR</strong> to compute per-cell "deviation score" for each TF motif, color UMAPs by TF activity, and find cluster-specific TFs.</p></div>
+</div>
+
+<div class="workflow-step" data-step="9"><h4 data-zh="⑨ Differential accessibility" data-en="⑨ Differential accessibility">⑨ Differential accessibility</h4>
+<div data-lang="zh"><p>Nature Comm. 2024 評估顯示：<strong>pseudobulk + DESeq2/edgeR</strong> 效能最佳；其次是<strong>非參數 Wilcoxon rank-sum</strong>（ArchR/Signac/MAESTRO 預設）。避免直接對單細胞做 t-test。</p></div>
+<div data-lang="en"><p>A Nature Comm. 2024 benchmark found <strong>pseudobulk + DESeq2/edgeR</strong> best; followed by <strong>non-parametric Wilcoxon rank-sum</strong> (default in ArchR/Signac/MAESTRO). Avoid raw single-cell t-tests.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 3: Signac vs ArchR ===== -->
+<section class="section">
+<div class="section-label" data-zh="工具比較" data-en="TOOL COMPARISON">工具比較</h2>
+<h2 data-zh="Signac vs ArchR vs SnapATAC2" data-en="Signac vs ArchR vs SnapATAC2">Signac vs ArchR vs SnapATAC2</h2>
+
+<table class="comp-table">
+<thead><tr><th>Feature</th><th>Signac</th><th>ArchR</th><th>SnapATAC2</th></tr></thead>
+<tbody>
+<tr><td data-zh="生態系" data-en="Ecosystem"><strong>生態系</strong></td><td>Seurat (R)</td><td data-zh="獨立 (R)" data-en="Standalone (R)">獨立</td><td>Python</td></tr>
+<tr><td data-zh="降維" data-en="Dimension reduction"><strong>降維</strong></td><td>TF-IDF + SVD (LSI)</td><td>Iterative LSI</td><td>Spectral / Jaccard</td></tr>
+<tr><td data-zh="輸入" data-en="Input"><strong>輸入</strong></td><td>Fragments + peaks</td><td>Fragments / BAM</td><td>Fragments / cellxbase</td></tr>
+<tr><td data-zh="記憶體" data-en="Memory"><strong>記憶體</strong></td><td data-zh="高" data-en="High">高</td><td data-zh="低（用 Arrow files）" data-en="Low (uses Arrow files)">低</td><td data-zh="低 (HDF5)" data-en="Low (HDF5)">低</td></tr>
+<tr><td data-zh="library size 依賴" data-en="Library size dep."><strong>depth bias</strong></td><td data-zh="LSI 與 depth 相關，第 1 PC 需移除" data-en="LSI correlated with depth, drop PC1">LSI 依賴</td><td data-zh="同 LSI 問題" data-en="Same LSI issue">同問題</td><td data-zh="Jaccard 較不受 depth 影響" data-en="Jaccard less depth-dependent">較佳</td></tr>
+<tr><td data-zh="與 scRNA 整合" data-en="scRNA integration"><strong>scRNA 整合</strong></td><td data-zh="極佳（Seurat anchor）" data-en="Excellent (Seurat anchors)">極佳</td><td>內建 RNA-ATAC link</td><td data-zh="近期加入" data-en="Recently added">新增</td></tr>
+<tr><td data-zh="優勢" data-en="Strength"><strong>優勢</strong></td><td data-zh="生態系成熟、易上手" data-en="Mature ecosystem, easy to learn">易上手</td><td data-zh="速度 / 大資料 / TF analysis 完整" data-en="Speed / scale / rich TF analysis">完整功能</td><td data-zh="百萬細胞無壓力" data-en="Million cells with ease">大規模</td></tr>
+</tbody></table>
+</section>
+
+<!-- ===== Section 4: Multiome / Integration ===== -->
+<section class="section">
+<div class="section-label" data-zh="多模態" data-en="MULTIMODAL">多模態</h2>
+<h2 data-zh="多模態整合：scRNA + scATAC" data-en="Multimodal Integration: scRNA + scATAC">多模態整合：scRNA + scATAC</h2>
+<div data-lang="zh">
+<p>單一細胞中<strong>同時測量</strong>表達與 chromatin accessibility，是研究 cis-regulatory 關係的最強工具。常見策略：</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>同細胞測量 (paired)</strong>：10x Multiome、SHARE-seq → 每細胞 RNA + ATAC 已知配對。</li>
+<li><strong>異細胞整合 (unpaired)</strong>：對 scRNA 與 scATAC 兩個獨立實驗，用 anchor / shared latent space 對齊。Seurat <code>FindIntegrationAnchors</code>、Harmony、scglue、MultiVI 等。</li>
+</ol>
+<p>整合後可分析：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Peak-to-gene linkage</strong>：peak accessibility 與基因表達的 cross-cell correlation → 推斷 enhancer-gene 關係。</li>
+<li><strong>TF binding inference</strong>：chromVAR motif activity → 將每個 cluster 連到調控網絡。</li>
+<li><strong>Trajectory + chromatin dynamics</strong>：以 Monocle3 / Slingshot 找發育軌跡，再回看 chromatin 是否在表達前就開放。</li>
+</ul>
+</div>
+<div data-lang="en">
+<p>Joint measurement of expression and chromatin accessibility in single cells is the strongest tool for studying cis-regulatory relationships. Common strategies:</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Paired (same-cell)</strong>: 10x Multiome, SHARE-seq → RNA + ATAC explicitly paired per cell.</li>
+<li><strong>Unpaired integration</strong>: align two independent scRNA + scATAC experiments via anchors / shared latent space. Seurat <code>FindIntegrationAnchors</code>, Harmony, scglue, MultiVI.</li>
+</ol>
+<p>Downstream analyses:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Peak-to-gene linkage</strong>: cross-cell correlation of peak accessibility vs gene expression → infer enhancer–gene relationships.</li>
+<li><strong>TF binding inference</strong>: chromVAR motif activity → link each cluster to its regulatory network.</li>
+<li><strong>Trajectory + chromatin dynamics</strong>: find developmental trajectories with Monocle3 / Slingshot, then check whether chromatin opens before expression.</li>
+</ul>
+</div>
+</section>
+
+<!-- ===== Section 5: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="Signac + Seurat 完整流程" data-en="Complete Signac + Seurat Pipeline">Signac + Seurat 完整流程</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'r1')">R / Signac</button><button class="code-tab-btn" onclick="switchTab(this,'r2')">R / ArchR</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / SnapATAC2</button></div>
+
+<div class="code-tab-content active" id="r1"><pre><span class="func">library</span>(Signac); <span class="func">library</span>(Seurat); <span class="func">library</span>(EnsDb.Hsapiens.v86)
+<span class="func">library</span>(BSgenome.Hsapiens.UCSC.hg38); <span class="func">library</span>(JASPAR2024)
+
+<span class="comment"># 1. Read 10x output</span>
+counts &lt;- <span class="func">Read10X_h5</span>(<span class="str">"filtered_peak_bc_matrix.h5"</span>)
+meta   &lt;- <span class="func">read.csv</span>(<span class="str">"singlecell.csv"</span>, row.names = <span class="num">1</span>)
+chrom_assay &lt;- <span class="func">CreateChromatinAssay</span>(
+  counts = counts, sep = <span class="func">c</span>(<span class="str">":"</span>,<span class="str">"-"</span>),
+  fragments = <span class="str">"fragments.tsv.gz"</span>,
+  annotation = <span class="func">GetGRangesFromEnsDb</span>(EnsDb.Hsapiens.v86)
+)
+obj &lt;- <span class="func">CreateSeuratObject</span>(counts = chrom_assay, assay = <span class="str">"peaks"</span>, meta.data = meta)
+
+<span class="comment"># 2. QC metrics + filtering</span>
+obj &lt;- <span class="func">NucleosomeSignal</span>(obj)
+obj &lt;- <span class="func">TSSEnrichment</span>(obj, fast = <span class="kw">FALSE</span>)
+<span class="func">VlnPlot</span>(obj, features = <span class="func">c</span>(<span class="str">"nCount_peaks"</span>,<span class="str">"TSS.enrichment"</span>,<span class="str">"nucleosome_signal"</span>), ncol = <span class="num">3</span>)
+obj &lt;- <span class="func">subset</span>(obj, subset = nCount_peaks &gt; <span class="num">1000</span> &amp; nCount_peaks &lt; <span class="num">100000</span> &amp;
+                            TSS.enrichment &gt; <span class="num">4</span> &amp; nucleosome_signal &lt; <span class="num">2</span>)
+
+<span class="comment"># 3. Normalization + linear dim. reduction</span>
+obj &lt;- <span class="func">RunTFIDF</span>(obj)
+obj &lt;- <span class="func">FindTopFeatures</span>(obj, min.cutoff = <span class="str">'q5'</span>)
+obj &lt;- <span class="func">RunSVD</span>(obj)
+<span class="comment"># Check correlation of components with depth — exclude PC1 if strongly correlated</span>
+<span class="func">DepthCor</span>(obj)
+
+<span class="comment"># 4. UMAP + clustering (skip first LSI dim)</span>
+obj &lt;- <span class="func">RunUMAP</span>(obj, reduction = <span class="str">"lsi"</span>, dims = <span class="num">2</span>:<span class="num">30</span>)
+obj &lt;- <span class="func">FindNeighbors</span>(obj, reduction = <span class="str">"lsi"</span>, dims = <span class="num">2</span>:<span class="num">30</span>)
+obj &lt;- <span class="func">FindClusters</span>(obj, algorithm = <span class="num">3</span>, resolution = <span class="num">0.5</span>)
+
+<span class="comment"># 5. Gene activity scores</span>
+gene.activities &lt;- <span class="func">GeneActivity</span>(obj)
+obj[[<span class="str">"RNA"</span>]] &lt;- <span class="func">CreateAssayObject</span>(counts = gene.activities)
+<span class="func">DefaultAssay</span>(obj) &lt;- <span class="str">"RNA"</span>
+obj &lt;- <span class="func">NormalizeData</span>(obj)
+
+<span class="comment"># 6. Motif activity (chromVAR)</span>
+<span class="func">DefaultAssay</span>(obj) &lt;- <span class="str">"peaks"</span>
+pwm &lt;- <span class="func">getMatrixSet</span>(JASPAR2024, opts = <span class="func">list</span>(species = <span class="num">9606</span>))
+obj &lt;- <span class="func">AddMotifs</span>(obj, genome = BSgenome.Hsapiens.UCSC.hg38, pfm = pwm)
+obj &lt;- <span class="func">RunChromVAR</span>(obj, genome = BSgenome.Hsapiens.UCSC.hg38)
+
+<span class="comment"># 7. Differential peaks (Wilcoxon by default)</span>
+da_peaks &lt;- <span class="func">FindMarkers</span>(obj, ident.1 = <span class="str">"0"</span>, ident.2 = <span class="str">"1"</span>,
+                         test.use = <span class="str">"LR"</span>, latent.vars = <span class="str">"nCount_peaks"</span>)</pre></div>
+
+<div class="code-tab-content" id="r2"><pre><span class="func">library</span>(ArchR)
+<span class="func">addArchRGenome</span>(<span class="str">"hg38"</span>); <span class="func">addArchRThreads</span>(threads = <span class="num">8</span>)
+
+<span class="comment"># 1. Create Arrow files (per sample, ~10x faster &amp; less RAM)</span>
+ArrowFiles &lt;- <span class="func">createArrowFiles</span>(
+  inputFiles = <span class="func">c</span>(<span class="str">"sampleA"</span> = <span class="str">"sampleA_fragments.tsv.gz"</span>,
+                  <span class="str">"sampleB"</span> = <span class="str">"sampleB_fragments.tsv.gz"</span>),
+  sampleNames = <span class="func">c</span>(<span class="str">"sampleA"</span>,<span class="str">"sampleB"</span>),
+  minTSS = <span class="num">4</span>, minFrags = <span class="num">1000</span>, addTileMat = <span class="kw">TRUE</span>, addGeneScoreMat = <span class="kw">TRUE</span>
+)
+
+<span class="comment"># 2. Doublet detection</span>
+doubScores &lt;- <span class="func">addDoubletScores</span>(ArrowFiles, k = <span class="num">10</span>, knnMethod = <span class="str">"UMAP"</span>)
+
+<span class="comment"># 3. Create ArchRProject + filter doublets</span>
+proj &lt;- <span class="func">ArchRProject</span>(ArrowFiles = ArrowFiles, outputDirectory = <span class="str">"ArchR_out"</span>)
+proj &lt;- <span class="func">filterDoublets</span>(proj)
+
+<span class="comment"># 4. Iterative LSI + Harmony batch correction</span>
+proj &lt;- <span class="func">addIterativeLSI</span>(proj, useMatrix = <span class="str">"TileMatrix"</span>, name = <span class="str">"IterativeLSI"</span>)
+proj &lt;- <span class="func">addHarmony</span>(proj, reducedDims = <span class="str">"IterativeLSI"</span>,
+                    groupBy = <span class="str">"Sample"</span>, name = <span class="str">"Harmony"</span>)
+
+<span class="comment"># 5. Clustering + UMAP</span>
+proj &lt;- <span class="func">addClusters</span>(proj, reducedDims = <span class="str">"Harmony"</span>)
+proj &lt;- <span class="func">addUMAP</span>(proj, reducedDims = <span class="str">"Harmony"</span>)
+
+<span class="comment"># 6. Pseudo-bulk + peak calling (MACS2)</span>
+proj &lt;- <span class="func">addGroupCoverages</span>(proj, groupBy = <span class="str">"Clusters"</span>)
+proj &lt;- <span class="func">addReproduciblePeakSet</span>(proj, groupBy = <span class="str">"Clusters"</span>, pathToMacs2 = <span class="str">"/usr/bin/macs2"</span>)
+proj &lt;- <span class="func">addPeakMatrix</span>(proj)
+
+<span class="comment"># 7. Motif annotation + chromVAR deviations</span>
+proj &lt;- <span class="func">addMotifAnnotations</span>(proj, motifSet = <span class="str">"cisbp"</span>, name = <span class="str">"Motif"</span>)
+proj &lt;- <span class="func">addBgdPeaks</span>(proj)
+proj &lt;- <span class="func">addDeviationsMatrix</span>(proj, peakAnnotation = <span class="str">"Motif"</span>)
+
+<span class="comment"># 8. RNA integration (label transfer from scRNA reference)</span>
+proj &lt;- <span class="func">addGeneIntegrationMatrix</span>(proj, useMatrix = <span class="str">"GeneScoreMatrix"</span>,
+                                  reducedDims = <span class="str">"Harmony"</span>,
+                                  seRNA = scrna_reference,
+                                  groupRNA = <span class="str">"celltype"</span>, nameCell = <span class="str">"predictedCell"</span>)</pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> snapatac2 <span class="kw">as</span> snap
+
+<span class="comment"># 1. Import fragments → AnnData (h5ad-backed; scales to millions of cells)</span>
+data = snap.pp.import_data(
+    <span class="str">"fragments.tsv.gz"</span>,
+    chrom_sizes=snap.genome.hg38,
+    file=<span class="str">"data.h5ad"</span>, sorted_by_barcode=<span class="kw">False</span>
+)
+
+<span class="comment"># 2. Cell-level QC + filtering</span>
+snap.metrics.tsse(data, snap.genome.hg38)
+snap.pp.filter_cells(data, min_counts=<span class="num">5000</span>, min_tsse=<span class="num">4</span>, max_counts=<span class="num">100000</span>)
+
+<span class="comment"># 3. Bin matrix + feature selection (skip MACS2 for big data)</span>
+snap.pp.add_tile_matrix(data, bin_size=<span class="num">5000</span>)
+snap.pp.select_features(data, n_features=<span class="num">250_000</span>)
+
+<span class="comment"># 4. Doublet detection (Scrublet-like)</span>
+snap.pp.scrublet(data)
+snap.pp.filter_doublets(data)
+
+<span class="comment"># 5. Spectral / Jaccard embedding (less depth-biased than LSI)</span>
+snap.tl.spectral(data)
+snap.tl.umap(data)
+
+<span class="comment"># 6. Clustering + marker analysis</span>
+snap.pp.knn(data)
+snap.tl.leiden(data)
+
+<span class="comment"># 7. Pseudobulk peak calling (MACS2 wrapper)</span>
+snap.tl.macs3(data, groupby=<span class="str">"leiden"</span>)
+peaks = snap.tl.merge_peaks(data.uns[<span class="str">"macs3"</span>], snap.genome.hg38)
+peak_mat = snap.pp.make_peak_matrix(data, use_rep=peaks[<span class="str">"Peaks"</span>])
+
+<span class="comment"># 8. Motif enrichment (chromVAR-like)</span>
+snap.tl.motif_enrichment(peak_mat, snap.datasets.cisbp_motifs())
+
+<span class="comment"># 9. Multiome integration</span>
+snap.tl.multi_spectral([rna_adata, atac_adata])  <span class="comment"># joint embedding</span></pre></div>
+</div>
+</section>
+
+<!-- ===== Section 6: Common Pitfalls ===== -->
+<section class="section">
+<div class="section-label" data-zh="常見陷阱" data-en="PITFALLS">常見陷阱</h2>
+<h2 data-zh="新手最常踩的 6 個坑" data-en="6 Most Common Pitfalls">新手最常踩的 6 個坑</h2>
+
+<div class="callout danger"><span class="callout-icon">🚧</span><div>
+<div data-lang="zh">
+<strong>① 直接用 LSI 第 1 PC：</strong>幾乎一定與 sequencing depth 高度相關，會誤把 depth 差異當作生物變異。一律檢查 DepthCor 並排除。<br>
+<strong>② 對單細胞跑 MACS2：</strong>單一細胞 reads 太稀疏；必須先 cluster 再 pseudobulk。<br>
+<strong>③ 沒做 doublet detection：</strong>10x scATAC doublet rate ~5–10%。用 ArchR / AMULET 處理。<br>
+<strong>④ FRiP 標準錯誤：</strong>scATAC 的 FRiP 比 bulk 低（典型 15–40%，bulk 為 &gt; 30%）。不要套用 bulk 閾值。<br>
+<strong>⑤ Differential peak 用 raw single-cell t-test：</strong>statistical inflation 嚴重；改用 pseudobulk + DESeq2 或 LR 加 latent variables。<br>
+<strong>⑥ Multiome 整合不做 batch 校正：</strong>不同 chip / library batch 即使在 multiome 也存在；務必加 Harmony 或 scglue。
+</div>
+<div data-lang="en">
+<strong>① Using LSI PC1 directly:</strong> almost always correlated with depth — mistaking depth for biology. Always check DepthCor and drop it.<br>
+<strong>② Running MACS2 on individual cells:</strong> single-cell reads are too sparse. Cluster first, then pseudobulk.<br>
+<strong>③ Skipping doublet detection:</strong> 10x scATAC doublet rate ~5–10%. Use ArchR / AMULET.<br>
+<strong>④ Wrong FRiP standard:</strong> scATAC FRiP is lower than bulk (typically 15–40% vs. &gt; 30% bulk). Don't apply bulk thresholds.<br>
+<strong>⑤ Differential peaks via raw single-cell t-test:</strong> severe inflation. Use pseudobulk + DESeq2 or LR with latent variables.<br>
+<strong>⑥ No batch correction in multiome:</strong> chip / library batch effects exist even in multiome. Add Harmony or scglue.
+</div>
+</div></div>
+</section>
+
+<!-- ===== Section 7: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. scATAC-seq LSI 的第 1 個 component 通常與什麼相關？</p>
+<p data-lang="en">1. The first LSI component in scATAC-seq is usually correlated with?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 細胞類型</span><span data-lang="en">A. Cell type</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 定序深度 (library size)</span><span data-lang="en">B. Sequencing depth (library size)</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 基因表達</span><span data-lang="en">C. Gene expression</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. UMAP coordinate</span><span data-lang="en">D. UMAP coordinate</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. 在 scATAC-seq 中，為何要做 pseudobulk 才能 peak calling？</p>
+<p data-lang="en">2. Why do peak calling on pseudobulk rather than per-cell in scATAC-seq?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. MACS2 不支援單細胞</span><span data-lang="en">A. MACS2 doesn't support single cells</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 為了加快速度</span><span data-lang="en">B. To speed up</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 單細胞 reads 過於稀疏，無法計算統計顯著性</span><span data-lang="en">C. Per-cell reads are too sparse for statistical significance</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 為了節省記憶體</span><span data-lang="en">D. To save memory</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">3. Gene activity score 的計算方式是？</p>
+<p data-lang="en">3. Gene activity score is computed as?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 加總基因附近（promoter ± 2 kb + body）的 accessibility</span><span data-lang="en">A. Sum of accessibility near the gene (promoter ± 2 kb + body)</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 把基因表達轉成 binary</span><span data-lang="en">B. Binarized gene expression</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. TF motif enrichment</span><span data-lang="en">C. TF motif enrichment</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. UMAP 距離</span><span data-lang="en">D. UMAP distance</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">4. 2024 Nature Comm. 評估 scATAC differential accessibility 方法，最推薦的是？</p>
+<p data-lang="en">4. The 2024 Nature Comm. benchmark recommends which scATAC DA method?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 直接對單細胞做 t-test</span><span data-lang="en">A. Raw single-cell t-test</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. Pseudobulk + DESeq2 / edgeR</span><span data-lang="en">B. Pseudobulk + DESeq2 / edgeR</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Random forest 分類</span><span data-lang="en">C. Random forest</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 完全不需要做統計</span><span data-lang="en">D. No statistics needed</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="hic.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="Hi-C 與 3D 基因組" data-en="Hi-C and the 3D Genome">Hi-C 與 3D 基因組</span></a>
+<a href="integration.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="多體學整合分析" data-en="Multi-Omics Integration">多體學整合分析</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// Quiz
+const QF={
+  zh:{q1_y:'LSI PC1 幾乎一定與 sequencing depth 強相關，需排除以避免 depth 偽聚類。',q1_n:'正確答案：sequencing depth。',q2_y:'單一細胞 reads 過於稀疏（&lt; 0.1% 位點有訊號），必須 pseudobulk。',q2_n:'正確答案：reads 過於稀疏。',q3_y:'Gene activity 把基因附近的可及性加總，作為 RNA 替代訊號。',q3_n:'正確答案：加總 promoter + body accessibility。',q4_y:'Pseudobulk + DESeq2/edgeR 在 2024 benchmark 表現最佳。',q4_n:'正確答案：Pseudobulk + DESeq2。'},
+  en:{q1_y:'LSI PC1 is almost always strongly correlated with sequencing depth — remove it to avoid spurious depth-driven clustering.',q1_n:'Correct answer: sequencing depth.',q2_y:'Single-cell reads are too sparse (&lt; 0.1% of loci have signal); pseudobulking is required.',q2_n:'Correct answer: reads are too sparse.',q3_y:'Gene activity sums accessibility near the gene as a proxy for expression.',q3_n:'Correct answer: sum of promoter + body accessibility.',q4_y:'Pseudobulk + DESeq2/edgeR performed best in the 2024 benchmark.',q4_n:'Correct answer: Pseudobulk + DESeq2.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

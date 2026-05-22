@@ -1,0 +1,430 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 6: Hi-C / 3D Genome — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html" class="active">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 6 / 9</div>
+<h1 data-zh="Hi-C 與 3D 基因組" data-en="Hi-C and the 3D Genome">Hi-C 與 3D 基因組</h1>
+<p class="subtitle" data-lang="zh">2 公尺長的 DNA 如何摺進 10 µm 的細胞核？Hi-C 告訴你答案。</p>
+<p class="subtitle" data-lang="en">How does 2 metres of DNA fold into a 10 µm nucleus? Hi-C tells you.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Why 3D matters ===== -->
+<section class="section">
+<div class="section-label" data-zh="背景" data-en="WHY 3D">背景</h2>
+<h2 data-zh="為何 3D 結構重要？" data-en="Why does 3D structure matter?">為何 3D 結構重要？</h2>
+<div data-lang="zh">
+<p>線性 DNA 上相隔 100 kb 的 enhancer 與 promoter，在 3D 空間裡卻可能<strong>近在咫尺</strong>。基因表達的關鍵 — <strong>enhancer-promoter contact</strong> — 是 3D 而非 1D 的事件。沒有 3D 結構資料，我們無從得知哪個 enhancer 控制哪個基因。</p>
+<p>3D 基因組學的核心問題：</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li>染色體在細胞核中怎麼分隔（chromosome territories）？</li>
+<li>哪些區域處於「活躍」compartment？哪些「靜默」？</li>
+<li>基因組如何分割成功能區塊 (TADs)？</li>
+<li>遠端 enhancer 如何透過 chromatin loops 接觸目標 promoter？</li>
+</ul>
+</div>
+<div data-lang="en">
+<p>An enhancer and promoter separated by 100 kb on linear DNA can be <strong>physically adjacent</strong> in 3D. The key event in gene regulation — <strong>enhancer–promoter contact</strong> — is inherently 3D. Without 3D data, we cannot map enhancers to their target genes.</p>
+<p>Core questions of 3D genomics:</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li>How are chromosomes separated in the nucleus (chromosome territories)?</li>
+<li>Which regions are in "active" vs "silent" compartments?</li>
+<li>How does the genome partition into functional domains (TADs)?</li>
+<li>How do distal enhancers contact target promoters via chromatin loops?</li>
+</ul>
+</div>
+</section>
+
+<!-- ===== Section 2: Hi-C principle ===== -->
+<section class="section">
+<div class="section-label" data-zh="原理" data-en="PRINCIPLE">原理</h2>
+<h2 data-zh="Hi-C 的核心原理：3C 家族" data-en="Hi-C Principle: the 3C Family">Hi-C 的核心原理：3C 家族</h2>
+<div data-lang="zh">
+<p>所有 3D 基因組方法都源於 <strong>3C (Chromosome Conformation Capture)</strong>，由 Dekker et al. 於 2002 年發明。Hi-C (Lieberman-Aiden et al. 2009) 是 3C 的全基因組變體。基本步驟：</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>固定 (Crosslink)</strong>：以 1% 甲醛將細胞固定，DNA 與 DNA / 蛋白共價交聯。</li>
+<li><strong>消化 (Digest)</strong>：用 restriction enzyme（傳統 HindIII / DpnII，或 Micro-C 用 MNase）切割染色質。</li>
+<li><strong>連接 (Ligate)</strong>：稀釋條件下，原本物理相鄰的 DNA 片段被連接成 chimeric 分子。</li>
+<li><strong>純化 + 拉下 + 定序</strong>：用 biotin pull-down 富集真正的 ligation junctions，paired-end 定序。</li>
+<li><strong>分析</strong>：每個 read pair 代表一次「接觸」，將所有 reads 投到 N×N 矩陣 (contact map)。</li>
+</ol>
+</div>
+<div data-lang="en">
+<p>All 3D genome methods derive from <strong>3C (Chromosome Conformation Capture)</strong>, invented by Dekker et al. in 2002. Hi-C (Lieberman-Aiden et al. 2009) is its genome-wide variant. Basic steps:</p>
+<ol style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>Crosslink</strong>: fix cells in 1% formaldehyde, covalently linking DNA–DNA and DNA–protein.</li>
+<li><strong>Digest</strong>: cut chromatin with a restriction enzyme (classical HindIII / DpnII; Micro-C uses MNase).</li>
+<li><strong>Ligate</strong>: under dilute conditions, physically adjacent DNA fragments are ligated into chimeric molecules.</li>
+<li><strong>Purify + biotin pull-down + sequence</strong>: enrich true ligation junctions, paired-end sequencing.</li>
+<li><strong>Analyze</strong>: each read pair = one "contact," projected onto an N×N matrix (contact map).</li>
+</ol>
+</div>
+
+<table class="comp-table">
+<thead><tr><th data-zh="方法" data-en="Method">方法</th><th data-zh="切割酵素" data-en="Enzyme">酵素</th><th data-zh="解析度" data-en="Resolution">解析度</th><th data-zh="特色" data-en="Note">特色</th></tr></thead>
+<tbody>
+<tr><td>3C</td><td>HindIII</td><td data-zh="單對位點" data-en="one-vs-one">單對</td><td data-lang="zh">最早的方法</td><td data-lang="en">First method</td></tr>
+<tr><td>4C</td><td>HindIII</td><td data-zh="一對全部" data-en="one-vs-all">一對全</td><td data-lang="zh">以一個 viewpoint 看所有接觸</td><td data-lang="en">All contacts from one viewpoint</td></tr>
+<tr><td>5C</td><td>HindIII</td><td data-zh="多對多" data-en="many-to-many">多對多</td><td data-lang="zh">特定區域內</td><td data-lang="en">Limited region</td></tr>
+<tr><td><strong>Hi-C</strong></td><td>HindIII / DpnII / MboI</td><td data-zh="全基因組" data-en="genome-wide">全基因組</td><td data-zh="標準 3D 基因組方法" data-en="Standard 3D genome method">標準</td><td></td></tr>
+<tr><td><strong>Micro-C</strong></td><td>MNase</td><td>~150 bp</td><td data-lang="zh">解析到 nucleosome 等級</td><td data-lang="en">Nucleosome resolution</td></tr>
+<tr><td>HiChIP / PLAC-seq</td><td>MboI + IP</td><td>~1 kb</td><td data-lang="zh">針對特定蛋白的 loops</td><td data-lang="en">Protein-specific loops</td></tr>
+<tr><td>Capture Hi-C</td><td>HindIII + 探針</td><td>~1 kb</td><td data-lang="zh">針對 promoter / 特定 region</td><td data-lang="en">Promoter / region-specific</td></tr>
+</tbody></table>
+</section>
+
+<!-- ===== Section 3: Hi-C output layers ===== -->
+<section class="section">
+<div class="section-label" data-zh="輸出層級" data-en="OUTPUT LAYERS">輸出層級</h2>
+<h2 data-zh="Hi-C 揭示的四個結構層級" data-en="Four Structural Layers Revealed by Hi-C">Hi-C 揭示的四個結構層級</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>🌍 <span data-zh="① A / B compartments" data-en="① A / B compartments">① A / B compartments</span></h4>
+<div data-lang="zh"><p><strong>尺度：</strong>~5–10 Mb<br>染色體被分為「<strong>A</strong>」（活躍，euchromatin，高基因密度）與「<strong>B</strong>」（靜默，heterochromatin，低基因密度）兩種空間隔室。<strong>方法：</strong>contact matrix 做 eigenvector / PCA，第一主成分的正負號 → A 或 B。</p></div>
+<div data-lang="en"><p><strong>Scale:</strong> ~5–10 Mb<br>Chromosomes divide into "<strong>A</strong>" (active, euchromatin, gene-dense) and "<strong>B</strong>" (silent, heterochromatin, gene-poor) spatial compartments. <strong>Method:</strong> eigenvector / PCA on contact matrix — sign of PC1 → A or B.</p></div>
+</div>
+
+<div class="card"><h4>🏛️ <span data-zh="② TADs (Topologically Associating Domains)" data-en="② TADs">② TADs</span></h4>
+<div data-lang="zh"><p><strong>尺度：</strong>~200 kb – 2 Mb<br>「自相互作用」的功能區塊，邊界富含 CTCF。基因與 enhancer 多半在<strong>同一 TAD 內</strong>互動，跨 TAD 互動少見。<strong>方法：</strong>insulation score (cooltools)、Arrowhead (Juicer)、TopDom。</p></div>
+<div data-lang="en"><p><strong>Scale:</strong> ~200 kb – 2 Mb<br>"Self-interacting" functional blocks, boundaries enriched for CTCF. Genes interact mostly with enhancers <strong>within the same TAD</strong>; cross-TAD interactions are rare. <strong>Methods:</strong> insulation score (cooltools), Arrowhead (Juicer), TopDom.</p></div>
+</div>
+
+<div class="card"><h4>🪢 <span data-zh="③ Chromatin Loops" data-en="③ Chromatin Loops">③ Chromatin Loops</span></h4>
+<div data-lang="zh"><p><strong>尺度：</strong>~50–500 kb<br>「點對點」的接觸熱點，特別亮（off-diagonal dot）。包含 <strong>CTCF/cohesin loops</strong>（結構性）與 <strong>enhancer-promoter loops</strong>（調控性）。<strong>方法：</strong>HiCCUPS (Juicer)、Mustache、SIP、Peakachu。</p></div>
+<div data-lang="en"><p><strong>Scale:</strong> ~50–500 kb<br>"Point-to-point" contact hotspots, especially bright off-diagonal dots. Includes <strong>CTCF/cohesin loops</strong> (structural) and <strong>enhancer-promoter loops</strong> (regulatory). <strong>Methods:</strong> HiCCUPS (Juicer), Mustache, SIP, Peakachu.</p></div>
+</div>
+
+<div class="card"><h4>🧬 <span data-zh="④ Chromosome territories" data-en="④ Chromosome territories">④ Chromosome territories</span></h4>
+<div data-lang="zh"><p><strong>尺度：</strong>整條染色體<br>每條染色體在細胞核中佔據各自的「領土」。Hi-C 中表現為強烈的 <strong>cis &gt; trans</strong> 訊號（intra &gt; inter-chromosome）。可協助判斷實驗品質（cis ratio &gt; 90%）。</p></div>
+<div data-lang="en"><p><strong>Scale:</strong> whole chromosome<br>Each chromosome occupies its own "territory" in the nucleus. In Hi-C this appears as strong <strong>cis &gt; trans</strong> signal (intra &gt; inter-chromosome). Useful as a QC: cis ratio &gt; 90%.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 4: Interactive contact map ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動模擬" data-en="INTERACTIVE">互動模擬</h2>
+<h2 data-zh="Hi-C contact map 模擬器" data-en="Hi-C Contact Map Simulator">Hi-C contact map 模擬器</h2>
+<div data-lang="zh"><p>切換不同特徵，觀察 contact map 如何同時呈現 A/B compartments（棋盤格）、TADs（對角線方塊）與 loops（離對角線的亮點）。</p></div>
+<div data-lang="en"><p>Toggle features to see how a contact map simultaneously shows A/B compartments (checkerboard), TADs (diagonal squares), and loops (off-diagonal dots).</p></div>
+<div class="interactive-panel">
+  <div class="toggle-row" id="hicToggle">
+    <button class="toggle-btn active" data-feature="all">All features</button>
+    <button class="toggle-btn" data-feature="compartments">A/B compartments</button>
+    <button class="toggle-btn" data-feature="tads">TADs only</button>
+    <button class="toggle-btn" data-feature="loops">Loops highlighted</button>
+  </div>
+  <div id="hicMap" class="heatmap-grid" style="grid-template-columns:repeat(40,1fr);max-width:560px;margin:0 auto"></div>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;margin-top:8px" data-lang="zh">深色 = 高接觸頻率；對角線最深（自我接觸）。</p>
+  <p style="font-size:.82rem;color:var(--c-ink-muted);text-align:center;margin-top:8px" data-lang="en">Darker = higher contact frequency; diagonal is darkest (self-contact).</p>
+</div>
+</section>
+
+<!-- ===== Section 5: Pipeline ===== -->
+<section class="section">
+<div class="section-label" data-zh="標準流程" data-en="PIPELINE">標準流程</h2>
+<h2 data-zh="Hi-C 標準分析流程" data-en="Standard Hi-C Pipeline">Hi-C 標準分析流程</h2>
+
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① Alignment + filter" data-en="① Alignment + filter">① Alignment + filter</h4>
+<div data-lang="zh"><p>以 <strong>BWA-MEM</strong>（推薦 <code>-SP5M</code> 模式）或 <strong>Bowtie2</strong> 對 paired-end reads 獨立對位（兩端可分開！因 chimeric 性質）。<strong>HiC-Pro / Juicer / distiller / pairtools</strong> 都是常用流程。</p></div>
+<div data-lang="en"><p>Align paired-end reads <strong>independently</strong> (each end separately, since they are chimeric) with <strong>BWA-MEM</strong> (<code>-SP5M</code>) or <strong>Bowtie2</strong>. Common pipelines: <strong>HiC-Pro / Juicer / distiller / pairtools</strong>.</p></div>
+</div>
+
+<div class="workflow-step" data-step="2"><h4 data-zh="② Read pair classification" data-en="② Read pair classification">② Read pair classification</h4>
+<div data-lang="zh"><p>判定每個 read pair 為「valid pair」還是「non-informative」：<br>
+• <strong>Valid pair</strong>：跨越 restriction enzyme cut site 的 chimeric ligation。<br>
+• <strong>Same fragment</strong>（self-circle / dangling end）：移除。<br>
+• <strong>Re-ligation</strong>：未消化好，移除。<br>
+• <strong>PCR duplicates</strong>：移除（依 5' 端位置判斷）。</p></div>
+<div data-lang="en"><p>Classify each read pair as "valid" or "non-informative":<br>
+• <strong>Valid pair</strong>: chimeric ligation crossing a restriction cut site.<br>
+• <strong>Same fragment</strong> (self-circle / dangling end): remove.<br>
+• <strong>Re-ligation</strong>: incomplete digestion, remove.<br>
+• <strong>PCR duplicates</strong>: remove by 5' end position.</p></div>
+</div>
+
+<div class="workflow-step" data-step="3"><h4 data-zh="③ Build .cool / .hic matrix" data-en="③ Build .cool / .hic matrix">③ Build .cool / .hic matrix</h4>
+<div data-lang="zh"><p>將 valid pairs 投到 bin × bin 矩陣，存為標準格式：<br>
+• <strong>.cool / .mcool</strong>：cooler 套件格式，HDF5-based，多種解析度。<br>
+• <strong>.hic</strong>：Juicer 格式，二進位、支援快速隨機讀取。</p>
+<p>常見 bin 大小：1 kb（loops 用）、5–10 kb（TAD 用）、100 kb（compartment 用）。</p></div>
+<div data-lang="en"><p>Bin valid pairs into a bin × bin matrix, save in standard format:<br>
+• <strong>.cool / .mcool</strong>: cooler format, HDF5-based, multi-resolution.<br>
+• <strong>.hic</strong>: Juicer format, binary, fast random access.</p>
+<p>Typical bin sizes: 1 kb (loops), 5–10 kb (TADs), 100 kb (compartments).</p></div>
+</div>
+
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Normalization (ICE)" data-en="④ Normalization (ICE)">④ Normalization (ICE)</h4>
+<div data-lang="zh"><p>原始 matrix 受多種 bias 影響：mappability、GC、fragment size、restriction site 密度。<strong>ICE (Iterative Correction and Eigenvector decomposition)</strong> 通過迭代均衡每個 bin 的 marginal coverage 來校正。</p></div>
+<div data-lang="en"><p>Raw matrix is biased by mappability, GC, fragment size, and restriction site density. <strong>ICE (Iterative Correction and Eigenvector decomposition)</strong> iteratively balances each bin's marginal coverage to remove bias.</p></div>
+</div>
+
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ A/B compartment analysis" data-en="⑤ A/B compartment analysis">⑤ A/B compartment analysis</h4>
+<div data-lang="zh"><p>在 100 kb 解析度做 Pearson correlation matrix，再求第一 eigenvector (PC1)。配合 GC content / gene density 判斷正號 → A、負號 → B（或反之）。<strong>工具：</strong>cooltools <code>eigs-cis</code>、FAN-C compartments、Juicer eigenvector。</p></div>
+<div data-lang="en"><p>At 100 kb resolution, compute Pearson correlation matrix, then the first eigenvector (PC1). Use GC content / gene density to orient: positive → A, negative → B. <strong>Tools:</strong> cooltools <code>eigs-cis</code>, FAN-C compartments, Juicer eigenvector.</p></div>
+</div>
+
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ TAD calling" data-en="⑥ TAD calling">⑥ TAD calling</h4>
+<div data-lang="zh"><p>在 10–25 kb 解析度，常見方法：<br>
+• <strong>Insulation score</strong>（cooltools）：對角線上滑動 window 計算 insulation。<br>
+• <strong>Arrowhead</strong>（Juicer）：corner 算法找對角線方塊。<br>
+• <strong>TopDom / HiCseg</strong>：基於 segmentation。</p></div>
+<div data-lang="en"><p>At 10–25 kb resolution, common methods:<br>
+• <strong>Insulation score</strong> (cooltools): sliding-window insulation along the diagonal.<br>
+• <strong>Arrowhead</strong> (Juicer): corner algorithm for diagonal squares.<br>
+• <strong>TopDom / HiCseg</strong>: segmentation-based.</p></div>
+</div>
+
+<div class="workflow-step" data-step="7"><h4 data-zh="⑦ Loop calling" data-en="⑦ Loop calling">⑦ Loop calling</h4>
+<div data-lang="zh"><p>在 5–10 kb 解析度找出顯著的離對角線 dots：<br>
+• <strong>HiCCUPS</strong>（Juicer）：經典演算法，比較 dot vs 局部背景。<br>
+• <strong>Mustache</strong>：scale-space 找 blob。<br>
+• <strong>Peakachu / SIP</strong>：機器學習 / image processing。<br>
+通常需要 &gt; 500M valid pairs 才能可靠 call loops。</p></div>
+<div data-lang="en"><p>At 5–10 kb resolution, find significant off-diagonal dots:<br>
+• <strong>HiCCUPS</strong> (Juicer): classical algorithm comparing dot vs local background.<br>
+• <strong>Mustache</strong>: scale-space blob detection.<br>
+• <strong>Peakachu / SIP</strong>: machine learning / image processing.<br>
+Typically need &gt; 500M valid pairs for reliable loop calling.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: QC metrics ===== -->
+<section class="section">
+<div class="section-label" data-zh="QC 指標" data-en="QC METRICS">QC 指標</h2>
+<h2 data-zh="Hi-C 必看 QC 指標" data-en="Must-Check Hi-C QC Metrics">Hi-C 必看 QC 指標</h2>
+
+<table class="comp-table">
+<thead><tr><th data-zh="指標" data-en="Metric">指標</th><th data-zh="標準" data-en="Standard">標準</th><th data-zh="意義" data-en="Meaning">意義</th></tr></thead>
+<tbody>
+<tr><td><strong>Valid pair rate</strong></td><td>&gt; 30%</td><td data-zh="實驗成功率：消化 + ligation 效率" data-en="Experiment success: digestion + ligation efficiency">實驗成功率</td></tr>
+<tr><td><strong>cis / total reads</strong></td><td>&gt; 50% (theoretical &gt; 90%)</td><td data-zh="cis 太低 → spurious trans 接觸" data-en="Low cis → spurious trans contacts">noise 指標</td></tr>
+<tr><td><strong>cis_long / cis</strong></td><td>&gt; 30%</td><td data-zh="長距離 cis (&gt; 20 kb)，反映染色質摺疊強度" data-en="Long-range cis (&gt; 20 kb): chromatin folding strength">摺疊強度</td></tr>
+<tr><td><strong>Duplicate rate</strong></td><td>&lt; 30%</td><td data-zh="超過 → 文庫複雜度不足" data-en="Higher → insufficient library complexity">複雜度</td></tr>
+<tr><td><strong>Valid pairs total</strong></td><td>&gt; 200M (TAD) / &gt; 1B (loops)</td><td data-zh="達不到 → 解析度限制" data-en="Below → resolution limited">深度</td></tr>
+</tbody></table>
+</section>
+
+<!-- ===== Section 7: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="Hi-C 完整 pipeline (cooler + cooltools)" data-en="Complete Hi-C Pipeline (cooler + cooltools)">Hi-C 完整 pipeline (cooler + cooltools)</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / pairtools+cooler</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / cooltools</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. Independent BWA-MEM alignment per end</span>
+bwa mem -SP5M -t <span class="num">16</span> hg38.fa sample_R1.fq.gz sample_R2.fq.gz \
+    | pairtools parse \
+        --chroms-path hg38.chromsizes \
+        --output-stats parse_stats.txt \
+        --drop-sam --drop-seq \
+        --output sample.pairs.gz
+
+<span class="comment"># 2. Sort + classify + remove duplicates</span>
+pairtools sort --nproc <span class="num">8</span> sample.pairs.gz | \
+    pairtools dedup --output sample.dedup.pairs.gz \
+                    --output-stats sample.dedup.stats
+
+<span class="comment"># 3. Filter to UU (unique-unique) valid pairs only</span>
+pairtools select <span class="str">'(pair_type == "UU")'</span> sample.dedup.pairs.gz \
+    -o sample.valid.pairs.gz
+
+<span class="comment"># 4. Build multi-resolution .cool matrix</span>
+cooler cload pairix --nproc <span class="num">8</span> --assembly hg38 \
+    hg38.chromsizes:<span class="num">1000</span> sample.valid.pairs.gz sample.cool
+
+cooler zoomify -p <span class="num">8</span> --balance --resolutions <span class="num">1000</span>,<span class="num">5000</span>,<span class="num">10000</span>,<span class="num">25000</span>,<span class="num">100000</span> \
+    -o sample.mcool sample.cool
+
+<span class="comment"># 5. Visualization in HiGlass (web) or pyGenomeTracks</span>
+pyGenomeTracks --tracks tracks.ini --region chr1:50000000-55000000 \
+    -o snapshot.png</pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> cooler
+<span class="kw">import</span> cooltools
+<span class="kw">import</span> numpy <span class="kw">as</span> np
+<span class="kw">import</span> bioframe
+
+<span class="comment"># 1. Load multi-resolution matrix</span>
+c = cooler.Cooler(<span class="str">"sample.mcool::resolutions/100000"</span>)
+view = bioframe.read_chromsizes(<span class="str">"hg38.chromsizes"</span>, as_bed=<span class="kw">True</span>)
+
+<span class="comment"># 2. A/B compartments (PC1 eigenvector at 100 kb)</span>
+phasing = bioframe.frac_gc(view, cooler.Cooler(<span class="str">"sample.mcool::resolutions/100000"</span>).bins()[:])
+cis_eigs, _ = cooltools.eigs_cis(
+    clr=c, view_df=view, phasing_track=phasing, n_eigs=<span class="num">3</span>
+)
+<span class="comment"># Positive E1 → A compartment, negative → B</span>
+
+<span class="comment"># 3. TAD calling via insulation score (10 kb resolution)</span>
+c10 = cooler.Cooler(<span class="str">"sample.mcool::resolutions/10000"</span>)
+insulation = cooltools.insulation(c10, [<span class="num">100_000</span>, <span class="num">200_000</span>], view_df=view)
+boundaries = insulation[insulation[<span class="str">"is_boundary_100000"</span>]]
+
+<span class="comment"># 4. Loop calling — call HiCCUPS via cooltools</span>
+<span class="kw">import</span> cooltools.api.dotfinder <span class="kw">as</span> df
+loops = df.dots(
+    clr=cooler.Cooler(<span class="str">"sample.mcool::resolutions/5000"</span>),
+    expected=cooltools.expected_cis(c10),
+    view_df=view,
+    max_loci_separation=<span class="num">10_000_000</span>
+)
+
+<span class="comment"># 5. Differential 3D between conditions</span>
+<span class="kw">from</span> cooltools <span class="kw">import</span> snipping
+<span class="comment"># compute pile-up of loops on/off in control vs treatment</span>
+
+<span class="comment"># 6. Visualization (matplotlib)</span>
+<span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+mat = c.matrix(balance=<span class="kw">True</span>).fetch(<span class="str">"chr1:50,000,000-55,000,000"</span>)
+plt.imshow(np.log1p(mat), cmap=<span class="str">"Reds"</span>, vmax=<span class="num">5</span>)
+plt.colorbar(label=<span class="str">"log1p contacts"</span>)
+plt.savefig(<span class="str">"region_heatmap.png"</span>, dpi=<span class="num">200</span>)</pre></div>
+</div>
+</section>
+
+<!-- ===== Section 8: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. Hi-C contact map 中沿著對角線的方塊代表？</p>
+<p data-lang="en">1. Diagonal squares on a Hi-C contact map represent?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. A / B compartments</span><span data-lang="en">A. A / B compartments</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. TADs (Topologically Associating Domains)</span><span data-lang="en">B. TADs (Topologically Associating Domains)</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Chromatin loops</span><span data-lang="en">C. Chromatin loops</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. PCR duplicates</span><span data-lang="en">D. PCR duplicates</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. A/B compartment 分析的核心數學工具是？</p>
+<p data-lang="en">2. The core mathematical tool for A/B compartment analysis is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. K-means 分群</span><span data-lang="en">A. K-means clustering</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. UMAP 降維</span><span data-lang="en">B. UMAP</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 第一 eigenvector (PCA / PC1)</span><span data-lang="en">C. First eigenvector (PCA / PC1)</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. T-test</span><span data-lang="en">D. T-test</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="3">
+<p data-lang="zh">3. 為什麼 Hi-C 一定要做 paired-end alignment 但兩端要獨立比對？</p>
+<p data-lang="en">3. Why must Hi-C use paired-end alignment but with each end mapped independently?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 為了減少 chrM reads</span><span data-lang="en">A. To reduce chrM reads</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 增加比對速度</span><span data-lang="en">B. Faster alignment</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 移除 PCR duplicates</span><span data-lang="en">C. Remove PCR duplicates</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. Hi-C reads 是 chimeric — 兩端可能在染色體不同位置</span><span data-lang="en">D. Hi-C reads are chimeric — ends may be in different parts of the genome</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">4. 你想找出某個 enhancer 與哪個 promoter 接觸，但細胞數有限。最佳技術是？</p>
+<p data-lang="en">4. You want to find which promoter an enhancer contacts, but cells are limited. Best technique?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. HiChIP（針對特定蛋白）或 Capture Hi-C（針對 promoter）</span><span data-lang="en">A. HiChIP (protein-specific) or Capture Hi-C (promoter-specific)</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 全基因組 Hi-C，深度定序 5B reads</span><span data-lang="en">B. Genome-wide Hi-C, 5B reads</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. WGBS</span><span data-lang="en">C. WGBS</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. ATAC-seq</span><span data-lang="en">D. ATAC-seq</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="atacseq.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="ATAC-seq" data-en="ATAC-seq">ATAC-seq</span></a>
+<a href="single-cell.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="單細胞表觀基因組學" data-en="Single-Cell Epigenomics">單細胞表觀基因組學</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// ===== Hi-C heatmap simulator =====
+function buildHiC(feature){
+  const N=40;const m=[];
+  // compartment vector: 1=A, -1=B
+  const compartments=[];for(let i=0;i<N;i++)compartments.push(i<10||(i>=25&&i<35)?1:-1);
+  // TAD boundaries
+  const tadBounds=[0,7,15,22,30,40];
+  for(let i=0;i<N;i++){
+    const row=[];
+    for(let j=0;j<N;j++){
+      const d=Math.abs(i-j);
+      // base power-law decay
+      let v=Math.exp(-d/4)+0.1*Math.random();
+      // compartments
+      if(feature==='all'||feature==='compartments'){
+        if(compartments[i]===compartments[j]) v+=0.18-d*0.005;
+      }
+      // TADs
+      if(feature==='all'||feature==='tads'){
+        for(let k=0;k<tadBounds.length-1;k++){
+          if(i>=tadBounds[k]&&i<tadBounds[k+1]&&j>=tadBounds[k]&&j<tadBounds[k+1]){
+            v+=0.4*Math.exp(-d/3);
+          }
+        }
+      }
+      // Loops (off-diagonal dots)
+      if(feature==='all'||feature==='loops'){
+        const loops=[[3,12],[6,14],[16,21],[24,29],[32,38]];
+        loops.forEach(([a,b])=>{
+          if((i===a&&j===b)||(i===b&&j===a))v+=1.5;
+          // bleed slightly
+          if(Math.abs(i-a)<=1&&Math.abs(j-b)<=1)v+=0.4;
+          if(Math.abs(i-b)<=1&&Math.abs(j-a)<=1)v+=0.4;
+        });
+      }
+      row.push(Math.min(2.0,v));
+    }
+    m.push(row);
+  }
+  return m;
+}
+function renderHiC(feature){
+  const m=buildHiC(feature);
+  const grid=document.getElementById('hicMap');grid.innerHTML='';
+  for(let i=0;i<m.length;i++){
+    for(let j=0;j<m[i].length;j++){
+      const v=m[i][j];const c=document.createElement('div');c.className='heatmap-cell';
+      const lum=Math.max(0,Math.min(255,255-Math.round(v*120)));
+      c.style.background=`rgb(255,${lum},${lum})`;c.style.minWidth='8px';c.style.padding='0';c.style.aspectRatio='1';c.style.height='12px';
+      grid.appendChild(c);
+    }
+  }
+}
+document.querySelectorAll('#hicToggle .toggle-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#hicToggle .toggle-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');renderHiC(b.dataset.feature);
+  });
+});
+renderHiC('all');
+
+// Quiz
+const QF={
+  zh:{q1_y:'對角線方塊是 TADs，邊界富含 CTCF。',q1_n:'正確答案：TADs。',q2_y:'A/B compartment 透過 contact 矩陣的 PC1 識別，正負號代表兩種隔室。',q2_n:'正確答案：PC1。',q3_y:'Hi-C reads 是 chimeric junction，paired-end 兩端可能來自不同位置，必須獨立比對。',q3_n:'正確答案：D。',q4_y:'目標明確時用 HiChIP / Capture Hi-C 更省成本、解析度更高。',q4_n:'正確答案：HiChIP / Capture Hi-C。'},
+  en:{q1_y:'Diagonal squares are TADs, with boundaries enriched for CTCF.',q1_n:'Correct answer: TADs.',q2_y:'A/B compartments are identified via PC1 of the correlation matrix; sign denotes compartment.',q2_n:'Correct answer: PC1.',q3_y:'Hi-C reads are chimeric junctions; ends may map to different positions and must be aligned independently.',q3_n:'Correct answer: D.',q4_y:'When the target is specific, HiChIP / Capture Hi-C is cheaper and higher-resolution.',q4_n:'Correct answer: HiChIP / Capture Hi-C.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

@@ -1,0 +1,445 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 5: ATAC-seq — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html" class="active">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 5 / 9</div>
+<h1 data-zh="ATAC-seq" data-en="ATAC-seq">ATAC-seq</h1>
+<p class="subtitle" data-lang="zh">用 Tn5 transposase 標記開放染色質——一次定位所有 promoter / enhancer。</p>
+<p class="subtitle" data-lang="en">Tag open chromatin with Tn5 transposase — map all promoters / enhancers in one experiment.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: Principle ===== -->
+<section class="section">
+<div class="section-label" data-zh="原理" data-en="PRINCIPLE">原理</h2>
+<h2 data-zh="ATAC-seq 怎麼運作？" data-en="How does ATAC-seq work?">ATAC-seq 怎麼運作？</h2>
+<div data-lang="zh">
+<p><strong>ATAC-seq (Assay for Transposase-Accessible Chromatin sequencing)</strong> 由 Buenrostro et al. 於 2013 年發表，利用<strong>過度活躍的 Tn5 transposase</strong>「同時切割並插入定序接頭」，只有<strong>開放染色質</strong>（無 nucleosome 阻擋）的 DNA 才會被 Tn5 接觸並 tagment。</p>
+<p>實驗流程僅需 <strong>4 小時</strong>、<strong>50,000 細胞</strong>，遠勝同期 DNase-seq（需 50M 細胞、3 天）。一次實驗即可一次性定位所有<strong>順式調控元件</strong>——promoter、enhancer、insulator、open TSS。</p>
+</div>
+<div data-lang="en">
+<p><strong>ATAC-seq (Assay for Transposase-Accessible Chromatin sequencing)</strong>, published by Buenrostro et al. in 2013, uses a <strong>hyperactive Tn5 transposase</strong> to "simultaneously cleave and insert sequencing adapters." Only <strong>open chromatin</strong> (free of nucleosomes) is accessible to Tn5 and tagmented.</p>
+<p>The protocol takes just <strong>4 hours</strong> and <strong>50,000 cells</strong>, far less than contemporaneous DNase-seq (50M cells, 3 days). A single ATAC-seq experiment maps all <strong>cis-regulatory elements</strong> — promoters, enhancers, insulators, open TSSs.</p>
+</div>
+
+<div class="callout tip"><span class="callout-icon">💡</span><div>
+<span data-lang="zh"><strong>Tn5 的「轉位酶」優雅之處：</strong>Tn5 同時是<strong>切割酶 + 接頭加載器</strong>。將 i5/i7 adapter 預先裝載到 Tn5，反應一發動：每次切割同時把 adapter 插入兩端 → 不用建庫直接 PCR。同樣的 Tn5 也是 CUT&amp;Tag 與 10x scATAC-seq 的核心。</span>
+<span data-lang="en"><strong>The elegance of Tn5:</strong> Tn5 is <strong>both nuclease and adapter loader</strong>. Preloaded with i5/i7 adapters, each cleavage simultaneously inserts adapters at both ends → no separate library prep, just PCR. The same Tn5 powers CUT&amp;Tag and 10x scATAC-seq.</span>
+</div></div>
+
+<div class="diagram-box">
+<svg viewBox="0 0 720 240" xmlns="http://www.w3.org/2000/svg">
+  <!-- DNA line -->
+  <line x1="40" y1="180" x2="680" y2="180" stroke="#1a6b5a" stroke-width="3"/>
+  <!-- Open chromatin region (no nucleosome) -->
+  <text x="260" y="155" font-size="11" fill="#1a6b5a" font-weight="700">Open</text>
+  <!-- Closed (nucleosomes) -->
+  <circle cx="100" cy="180" r="20" fill="#998b6f" stroke="#5a5040" stroke-width="2"/>
+  <circle cx="160" cy="180" r="20" fill="#998b6f" stroke="#5a5040" stroke-width="2"/>
+  <circle cx="400" cy="180" r="20" fill="#998b6f" stroke="#5a5040" stroke-width="2"/>
+  <circle cx="460" cy="180" r="20" fill="#998b6f" stroke="#5a5040" stroke-width="2"/>
+  <circle cx="600" cy="180" r="20" fill="#998b6f" stroke="#5a5040" stroke-width="2"/>
+  <!-- Tn5 cuts in open region -->
+  <g font-family="JetBrains Mono" font-size="12" font-weight="700">
+    <text x="250" y="200" fill="#c0392b" text-anchor="middle">▼</text>
+    <text x="280" y="200" fill="#c0392b" text-anchor="middle">▼</text>
+    <text x="310" y="200" fill="#c0392b" text-anchor="middle">▼</text>
+    <text x="340" y="200" fill="#c0392b" text-anchor="middle">▼</text>
+  </g>
+  <!-- Tn5 cartoons -->
+  <rect x="245" y="135" width="36" height="20" rx="4" fill="#d4a03c" stroke="#8a6d28" stroke-width="1"/>
+  <text x="263" y="150" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">Tn5</text>
+  <rect x="305" y="135" width="36" height="20" rx="4" fill="#d4a03c" stroke="#8a6d28" stroke-width="1"/>
+  <text x="323" y="150" fill="#fff" font-size="10" font-weight="700" text-anchor="middle">Tn5</text>
+  <!-- Labels -->
+  <text x="140" y="225" font-size="11" fill="#555" text-anchor="middle">Closed (nucleosome)</text>
+  <text x="290" y="225" font-size="11" fill="#1a6b5a" text-anchor="middle" font-weight="700">Open → Tn5 cuts here</text>
+  <text x="430" y="225" font-size="11" fill="#555" text-anchor="middle">Closed</text>
+  <text x="600" y="225" font-size="11" fill="#555" text-anchor="middle">Closed</text>
+</svg>
+<div class="diagram-caption" data-zh="圖：Tn5 transposase 僅在無 nucleosome 的開放區插入 adapter，定序後即可定位 accessible regions。" data-en="Diagram: Tn5 transposase inserts adapters only in nucleosome-free open regions, allowing accessible regions to be mapped after sequencing."></div>
+</div>
+</section>
+
+<!-- ===== Section 2: Fragment size + nucleosome banding ===== -->
+<section class="section">
+<div class="section-label" data-zh="核心 QC" data-en="KEY QC">核心 QC</h2>
+<h2 data-zh="片段大小分佈 — 核糖體週期" data-en="Fragment Size Distribution — Nucleosomal Periodicity">片段大小分佈 — 核糖體週期</h2>
+<div data-lang="zh">
+<p>ATAC-seq 最具標誌性的 QC 指標：<strong>片段大小分佈</strong>應呈現明顯的「<strong>核糖體週期 (nucleosomal banding)</strong>」——這代表 Tn5 切割落在核糖體外的 linker DNA 上。</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>&lt; 100 bp</strong>：nucleosome-free reads（NFR）— 真正的 open chromatin，最有訊號價值。</li>
+<li><strong>~ 180–200 bp</strong>：mono-nucleosome — 單個 nucleosome 兩端切割。</li>
+<li><strong>~ 360–400 bp</strong>：di-nucleosome — 兩個 nucleosome。</li>
+<li><strong>~ 540–600 bp</strong>：tri-nucleosome — 三個 nucleosome（高品質樣本可見）。</li>
+</ul>
+<p>若分佈為平滑單峰（無 banding） → 樣本品質差或 Tn5 過度反應，需重做。</p>
+</div>
+<div data-lang="en">
+<p>ATAC-seq's signature QC: the <strong>fragment size distribution</strong> should display clear "<strong>nucleosomal banding</strong>" — indicating Tn5 cuts in linker DNA between nucleosomes.</p>
+<ul style="margin:8px 0 12px 22px;line-height:1.9;color:var(--c-ink-light)">
+<li><strong>&lt; 100 bp</strong>: nucleosome-free reads (NFR) — true open chromatin, highest signal value.</li>
+<li><strong>~ 180–200 bp</strong>: mono-nucleosome — Tn5 cut on both sides of one nucleosome.</li>
+<li><strong>~ 360–400 bp</strong>: di-nucleosome — two nucleosomes.</li>
+<li><strong>~ 540–600 bp</strong>: tri-nucleosome — three nucleosomes (visible in high-quality samples).</li>
+</ul>
+<p>If the distribution is a smooth single peak (no banding) → poor sample quality or Tn5 over-tagmentation; rerun.</p>
+</div>
+
+<div class="diagram-box">
+<div class="chart-container" style="height:280px"><canvas id="fragChart"></canvas></div>
+<div class="diagram-caption" data-zh="圖：理想的 ATAC-seq 片段大小分佈 — 明顯的 NFR + mono / di / tri-nucleosome 週期。" data-en="Diagram: Ideal ATAC-seq fragment size distribution — clear NFR + mono/di/tri-nucleosome periodicity."></div>
+</div>
+</section>
+
+<!-- ===== Section 3: QC Metrics ===== -->
+<section class="section">
+<div class="section-label" data-zh="QC 指標" data-en="QC METRICS">QC 指標</h2>
+<h2 data-zh="ENCODE ATAC-seq 4 大 QC 標準" data-en="4 ENCODE ATAC-seq QC Standards">ENCODE ATAC-seq 4 大 QC 標準</h2>
+<table class="comp-table">
+<thead><tr><th data-zh="指標" data-en="Metric">指標</th><th data-zh="定義" data-en="Definition">定義</th><th data-zh="標準 (ENCODE 4)" data-en="Standard (ENCODE 4)">標準</th></tr></thead>
+<tbody>
+<tr><td><strong>TSS Enrichment</strong></td><td data-lang="zh">在 TSS ±1 kb 內 reads 富集倍數</td><td data-lang="en">Fold enrichment of reads at TSS ±1 kb</td><td data-zh="≥ 6 可接受，≥ 10 優秀" data-en="≥ 6 acceptable, ≥ 10 excellent">≥ 6 / ≥ 10</td></tr>
+<tr><td><strong>FRiP</strong></td><td data-lang="zh">Fraction of Reads in Peaks</td><td data-lang="en">Fraction of Reads in Peaks</td><td>≥ 0.3</td></tr>
+<tr><td><strong>NRF / PBC1</strong></td><td data-lang="zh">non-redundant fraction，文庫複雜度</td><td data-lang="en">Non-redundant fraction (library complexity)</td><td>≥ 0.8</td></tr>
+<tr><td data-zh="nucleosomal banding" data-en="Nucleosomal banding"><strong>Banding</strong></td><td data-zh="片段大小分佈呈現核糖體週期" data-en="Fragment size shows nucleosomal periodicity">片段週期</td><td data-zh="清楚可見 NFR + mono/di-nuc" data-en="NFR + mono/di-nuc clearly visible">清楚可見</td></tr>
+<tr><td><strong>chrM reads</strong></td><td data-zh="粒線體 reads 比例" data-en="Fraction of mitochondrial reads">mtDNA %</td><td data-zh="&lt; 20%（OMNI-ATAC 可 &lt; 5%）" data-en="&lt; 20% (OMNI-ATAC: &lt; 5%)">&lt; 20%</td></tr>
+<tr><td data-zh="總 reads" data-en="Reads"><strong>總 reads</strong></td><td data-zh="非冗餘的非 chrM unique reads" data-en="Non-redundant non-chrM unique reads">unique reads</td><td>≥ 25 M (paired-end)</td></tr>
+</tbody></table>
+
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-lang="zh"><strong>chrM 是最大頭痛：</strong>原始 ATAC-seq 通常 30–80% reads 落在粒線體 DNA！這是 Tn5 切割 mtDNA 開放結構的副產物。對策：<br>① 使用 <strong>OMNI-ATAC</strong> 改良流程（Corces et al. 2017）→ chrM 可降至 &lt; 5%。<br>② 比對後過濾 chrM。<br>③ 使用 <strong>nf-core/atacseq</strong> 預設流程自動處理。</span>
+<span data-lang="en"><strong>chrM is the biggest headache:</strong> Raw ATAC-seq often has 30–80% mitochondrial reads — Tn5 happily cuts open mtDNA. Fixes:<br>① Use <strong>OMNI-ATAC</strong> (Corces et al. 2017) → chrM &lt; 5%.<br>② Filter chrM after alignment.<br>③ Use the <strong>nf-core/atacseq</strong> default pipeline (handles automatically).</span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Interactive — Fragment & TSS plot ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動模擬" data-en="INTERACTIVE">互動模擬</h2>
+<h2 data-zh="樣本品質模擬器" data-en="Sample Quality Simulator">樣本品質模擬器</h2>
+<div data-lang="zh"><p>切換樣本類型，觀察 fragment size + TSS enrichment 在不同品質下的表現。</p></div>
+<div data-lang="en"><p>Switch sample types to see how fragment size + TSS enrichment vary across quality levels.</p></div>
+<div class="interactive-panel">
+<div class="toggle-row" id="atacToggle">
+  <button class="toggle-btn active" data-q="high">High quality</button>
+  <button class="toggle-btn" data-q="medium">Medium quality</button>
+  <button class="toggle-btn" data-q="poor">Poor quality</button>
+  <button class="toggle-btn" data-q="overtag">Over-tagmentation</button>
+</div>
+<div class="sim-stats">
+  <span class="sim-stat pass" id="statTSS">TSS = —</span>
+  <span class="sim-stat" style="background:var(--c-highlight-light);color:#8a6d28" id="statFRiP">FRiP = —</span>
+  <span class="sim-stat fail" id="statVerdict">—</span>
+</div>
+<div class="chart-container" style="height:300px"><canvas id="qualityChart"></canvas></div>
+</div>
+</section>
+
+<!-- ===== Section 5: Workflow ===== -->
+<section class="section">
+<div class="section-label" data-zh="分析流程" data-en="PIPELINE">分析流程</h2>
+<h2 data-zh="ATAC-seq 標準分析流程" data-en="Standard ATAC-seq Pipeline">ATAC-seq 標準分析流程</h2>
+
+<div class="workflow">
+<div class="workflow-step" data-step="1"><h4 data-zh="① QC + Trimming" data-en="① QC + Trimming">① QC + Trimming</h4>
+<div data-lang="zh"><p>FastQC → Trim Galore（自動偵測 Nextera adapter）。Tn5 用 Nextera adapter，所以一定要選 <code>--nextera</code> 或讓工具自動偵測。</p></div>
+<div data-lang="en"><p>FastQC → Trim Galore (auto-detects Nextera adapter). Tn5 uses Nextera adapters, so always use <code>--nextera</code> or auto-detect.</p></div>
+</div>
+
+<div class="workflow-step" data-step="2"><h4 data-zh="② Bowtie2 alignment" data-en="② Bowtie2 alignment">② Bowtie2 alignment</h4>
+<div data-lang="zh"><p>建議參數：<code>--very-sensitive -X 2000 --no-mixed --no-discordant</code>。<code>-X 2000</code> 允許大片段（di/tri-nucleosome）正常配對。</p></div>
+<div data-lang="en"><p>Recommended: <code>--very-sensitive -X 2000 --no-mixed --no-discordant</code>. <code>-X 2000</code> allows large fragments (di/tri-nucleosome) to pair correctly.</p></div>
+</div>
+
+<div class="workflow-step" data-step="3"><h4 data-zh="③ Filter" data-en="③ Filter">③ Filter</h4>
+<div data-lang="zh"><p>移除：(a) chrM reads、(b) PCR duplicates (Picard)、(c) MAPQ &lt; 30、(d) ENCODE blacklist regions、(e) multi-mapping reads。</p></div>
+<div data-lang="en"><p>Remove: (a) chrM reads, (b) PCR duplicates (Picard), (c) MAPQ &lt; 30, (d) ENCODE blacklist, (e) multi-mappers.</p></div>
+</div>
+
+<div class="workflow-step" data-step="4"><h4 data-zh="④ Tn5 offset shift" data-en="④ Tn5 offset shift">④ Tn5 offset shift</h4>
+<div data-lang="zh"><p><strong>關鍵且常被忽略！</strong>Tn5 binds homo-dimer 切割時會在兩股 DNA 各偏移 9 bp。正股 read 加 +4、負股 read 減 −5（總 9 bp 偏移），才是「真正的」cleavage 中心。深度 footprinting 必須做。</p></div>
+<div data-lang="en"><p><strong>Critical and often skipped!</strong> Tn5 homo-dimer cleaves with a 9 bp staggered offset. Shift +4 on forward strand, −5 on reverse (total 9 bp), to recover the true cleavage center. Required for footprinting.</p></div>
+</div>
+
+<div class="workflow-step" data-step="5"><h4 data-zh="⑤ Peak calling" data-en="⑤ Peak calling">⑤ Peak calling</h4>
+<div data-lang="zh"><p><strong>MACS2/3</strong>（推薦 <code>--nomodel --shift -75 --extsize 150 --keep-dup all -f BAMPE</code>）或 <strong>Genrich</strong>（對低 reads / 高 background 表現好）。</p></div>
+<div data-lang="en"><p><strong>MACS2/3</strong> (recommended: <code>--nomodel --shift -75 --extsize 150 --keep-dup all -f BAMPE</code>) or <strong>Genrich</strong> (better with low reads / high background).</p></div>
+</div>
+
+<div class="workflow-step" data-step="6"><h4 data-zh="⑥ Consensus peak + counts" data-en="⑥ Consensus peak + counts">⑥ Consensus peak + counts</h4>
+<div data-lang="zh"><p>合併多個生物重複的 peak（取 ≥ 2 重複出現的）→ 形成 consensus peak set。以 <code>featureCounts</code> 或 <code>chromVAR</code> 對每個 sample 計數，得到 peak × sample 矩陣。</p></div>
+<div data-lang="en"><p>Merge peaks from biological replicates (require occurrence in ≥ 2 reps) → consensus peak set. Use <code>featureCounts</code> or <code>chromVAR</code> to count reads per peak per sample → peak × sample matrix.</p></div>
+</div>
+
+<div class="workflow-step" data-step="7"><h4 data-zh="⑦ Differential accessibility" data-en="⑦ Differential accessibility">⑦ Differential accessibility</h4>
+<div data-lang="zh"><p><strong>DESeq2</strong> 或 <strong>edgeR</strong>（同 RNA-seq 邏輯）；<strong>DiffBind</strong> 是常用 R wrapper。輸出差異可及性區域 (DARs)。</p></div>
+<div data-lang="en"><p><strong>DESeq2</strong> or <strong>edgeR</strong> (same logic as RNA-seq); <strong>DiffBind</strong> is a common R wrapper. Output: Differentially Accessible Regions (DARs).</p></div>
+</div>
+
+<div class="workflow-step" data-step="8"><h4 data-zh="⑧ TF activity (footprinting)" data-en="⑧ TF activity (footprinting)">⑧ TF activity (footprinting)</h4>
+<div data-lang="zh"><p>進階分析：以 <strong>TOBIAS</strong>、<strong>HINT-ATAC</strong> 或 <strong>chromVAR</strong> 從 cut-site 訊號推斷 TF 結合活性。chromVAR 可在 single-cell 層級給出每個 TF 在每個 cell 的活性分數。</p></div>
+<div data-lang="en"><p>Advanced: use <strong>TOBIAS</strong>, <strong>HINT-ATAC</strong>, or <strong>chromVAR</strong> to infer TF binding activity from cut-site signal. chromVAR can score every TF in every single cell.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: Code ===== -->
+<section class="section">
+<div class="section-label" data-zh="程式碼" data-en="CODE">程式碼</h2>
+<h2 data-zh="ATAC-seq 完整 pipeline" data-en="Complete ATAC-seq Pipeline">ATAC-seq 完整 pipeline</h2>
+
+<div class="code-tabs"><div class="code-tab-btns"><button class="code-tab-btn active" onclick="switchTab(this,'sh1')">Bash / MACS2</button><button class="code-tab-btn" onclick="switchTab(this,'r1')">R / chromVAR</button><button class="code-tab-btn" onclick="switchTab(this,'py1')">Python / TOBIAS</button></div>
+
+<div class="code-tab-content active" id="sh1"><pre><span class="comment"># 1. Trimming with auto Nextera detection</span>
+trim_galore --paired --nextera sample_R1.fq.gz sample_R2.fq.gz
+
+<span class="comment"># 2. Bowtie2 alignment with ATAC-seq-specific params</span>
+bowtie2 --very-sensitive -X <span class="num">2000</span> --no-mixed --no-discordant \
+        -x bowtie2_index/hg38 \
+        -1 sample_R1_val_1.fq.gz -2 sample_R2_val_2.fq.gz \
+        -p <span class="num">8</span> | samtools sort -@ <span class="num">8</span> -o sample.bam
+samtools index sample.bam
+
+<span class="comment"># 3. Filter: chrM + duplicates + MAPQ + blacklist</span>
+samtools view -h sample.bam | \
+    awk <span class="str">'$3 != "chrM" &amp;&amp; $3 != "MT"'</span> | \
+    samtools view -b -q <span class="num">30</span> - &gt; nochrM.bam
+picard MarkDuplicates I=nochrM.bam O=dedup.bam M=metrics.txt REMOVE_DUPLICATES=true
+bedtools intersect -v -a dedup.bam -b ENCODE_blacklist_hg38.bed &gt; filtered.bam
+samtools index filtered.bam
+
+<span class="comment"># 4. Tn5 offset shift for footprinting</span>
+alignmentSieve --ATACshift -b filtered.bam -o shifted.bam
+samtools sort -o shifted.sorted.bam shifted.bam &amp;&amp; samtools index shifted.sorted.bam
+
+<span class="comment"># 5. Peak calling with MACS2 (ATAC-specific recommended params)</span>
+macs2 callpeak -t shifted.sorted.bam -f BAMPE -g hs -n sample \
+    --nomodel --shift -<span class="num">75</span> --extsize <span class="num">150</span> --keep-dup all \
+    --outdir macs2_out/ -q <span class="num">0.05</span> -B --SPMR
+
+<span class="comment"># 6. QC: TSS enrichment + fragment size</span>
+ataqv --peak-file sample_peaks.narrowPeak --tss-file gencode_TSS.bed.gz \
+      --metrics-file sample.ataqv.json human sample.bam
+
+<span class="comment"># 7. Visualize signal (bigwig for IGV)</span>
+bamCoverage -b shifted.sorted.bam --normalizeUsing RPGC \
+    --effectiveGenomeSize <span class="num">2913022398</span> --binSize <span class="num">10</span> \
+    -o sample.bw</pre></div>
+
+<div class="code-tab-content" id="r1"><pre><span class="func">library</span>(chromVAR)
+<span class="func">library</span>(motifmatchr)
+<span class="func">library</span>(SummarizedExperiment)
+<span class="func">library</span>(BSgenome.Hsapiens.UCSC.hg38)
+<span class="func">library</span>(JASPAR2024)
+
+<span class="comment"># 1. Load consensus peaks + count reads per sample</span>
+peaks &lt;- <span class="func">getPeaks</span>(<span class="str">"consensus_peaks.bed"</span>)
+counts &lt;- <span class="func">getCounts</span>(bamfiles = <span class="func">c</span>(<span class="str">"s1.bam"</span>,<span class="str">"s2.bam"</span>,<span class="str">"s3.bam"</span>),
+                    peaks = peaks, paired = <span class="kw">TRUE</span>)
+
+<span class="comment"># 2. Annotate peak with GC content (for bias correction)</span>
+counts &lt;- <span class="func">addGCBias</span>(counts, genome = BSgenome.Hsapiens.UCSC.hg38)
+
+<span class="comment"># 3. Filter low-quality peaks + samples</span>
+counts &lt;- <span class="func">filterPeaks</span>(counts)
+counts &lt;- <span class="func">filterSamples</span>(counts, min_depth = <span class="num">1500</span>, min_in_peaks = <span class="num">0.15</span>)
+
+<span class="comment"># 4. Match TF motifs to peaks</span>
+motifs &lt;- <span class="func">getJasparMotifs</span>(species = <span class="str">"Homo sapiens"</span>)
+motif_ix &lt;- <span class="func">matchMotifs</span>(motifs, counts, genome = BSgenome.Hsapiens.UCSC.hg38)
+
+<span class="comment"># 5. Compute deviation = TF activity per sample</span>
+bg &lt;- <span class="func">getBackgroundPeaks</span>(counts)
+dev &lt;- <span class="func">computeDeviations</span>(object = counts, annotations = motif_ix, background_peaks = bg)
+
+<span class="comment"># 6. Variability + visualization</span>
+variability &lt;- <span class="func">computeVariability</span>(dev)
+<span class="func">plotVariability</span>(variability, use_plotly = <span class="kw">TRUE</span>)
+<span class="comment"># Per-sample TF activity scores ready for downstream analysis</span></pre></div>
+
+<div class="code-tab-content" id="py1"><pre><span class="kw">import</span> subprocess
+
+<span class="comment"># TOBIAS: digital footprinting workflow</span>
+
+<span class="comment"># 1. ATACorrect — remove Tn5 sequence bias</span>
+subprocess.run([
+    <span class="str">"TOBIAS"</span>, <span class="str">"ATACorrect"</span>,
+    <span class="str">"--bam"</span>, <span class="str">"sample.shifted.bam"</span>,
+    <span class="str">"--genome"</span>, <span class="str">"hg38.fa"</span>,
+    <span class="str">"--peaks"</span>, <span class="str">"consensus_peaks.bed"</span>,
+    <span class="str">"--blacklist"</span>, <span class="str">"ENCODE_blacklist_hg38.bed"</span>,
+    <span class="str">"--outdir"</span>, <span class="str">"ATACorrect_out/"</span>,
+    <span class="str">"--cores"</span>, <span class="str">"8"</span>
+])
+
+<span class="comment"># 2. FootprintScores — compute per-base footprint score</span>
+subprocess.run([
+    <span class="str">"TOBIAS"</span>, <span class="str">"FootprintScores"</span>,
+    <span class="str">"--signal"</span>, <span class="str">"ATACorrect_out/sample_corrected.bw"</span>,
+    <span class="str">"--regions"</span>, <span class="str">"consensus_peaks.bed"</span>,
+    <span class="str">"--output"</span>, <span class="str">"footprints.bw"</span>,
+    <span class="str">"--cores"</span>, <span class="str">"8"</span>
+])
+
+<span class="comment"># 3. BINDetect — per-TF binding activity, condition-aware</span>
+subprocess.run([
+    <span class="str">"TOBIAS"</span>, <span class="str">"BINDetect"</span>,
+    <span class="str">"--motifs"</span>, <span class="str">"JASPAR2024_human.jaspar"</span>,
+    <span class="str">"--signals"</span>, <span class="str">"ctrl_footprints.bw"</span>, <span class="str">"treat_footprints.bw"</span>,
+    <span class="str">"--genome"</span>, <span class="str">"hg38.fa"</span>,
+    <span class="str">"--peaks"</span>, <span class="str">"consensus_peaks.bed"</span>,
+    <span class="str">"--cond_names"</span>, <span class="str">"ctrl"</span>, <span class="str">"treat"</span>,
+    <span class="str">"--outdir"</span>, <span class="str">"BINDetect_out/"</span>,
+    <span class="str">"--cores"</span>, <span class="str">"8"</span>
+])
+<span class="comment"># Output: differential TF activity volcano + per-TF bound site lists</span></pre></div>
+</div>
+</section>
+
+<!-- ===== Section 7: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">1. ATAC-seq 為何會出現核糖體週期 (mono/di/tri-nuc) 的 fragment 分佈？</p>
+<p data-lang="en">1. Why does ATAC-seq show nucleosomal periodicity (mono/di/tri-nuc) in fragment size?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 因為 Tn5 隨機切割</span><span data-lang="en">A. Tn5 cuts randomly</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 因為 PCR bias</span><span data-lang="en">B. PCR bias</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 因為 Tn5 只能切核糖體之間的 linker DNA</span><span data-lang="en">C. Tn5 only cuts linker DNA between nucleosomes</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 因為定序儀的偏差</span><span data-lang="en">D. Sequencer artifact</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">2. ATAC-seq 中應移除哪一條染色體上的所有 reads？</p>
+<p data-lang="en">2. Which chromosome's reads must be removed in ATAC-seq?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 粒線體 (chrM)</span><span data-lang="en">A. Mitochondrial (chrM)</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. X 染色體</span><span data-lang="en">B. X chromosome</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Y 染色體</span><span data-lang="en">C. Y chromosome</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 第 21 號染色體</span><span data-lang="en">D. Chromosome 21</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">3. Tn5 offset shift（+4 / -5）的目的是？</p>
+<p data-lang="en">3. The purpose of Tn5 offset shift (+4 / -5) is?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 增加 read 數</span><span data-lang="en">A. Increase read count</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 校正 Tn5 二聚體 9 bp staggered cleavage，定位真正的 cut site</span><span data-lang="en">B. Correct Tn5 dimer 9 bp staggered cleavage to recover true cut site</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 去除 PCR duplicates</span><span data-lang="en">C. Remove PCR duplicates</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 校正 GC bias</span><span data-lang="en">D. Correct GC bias</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">4. 你的 ATAC-seq 樣本 TSS enrichment 只有 3.5，最該做什麼？</p>
+<p data-lang="en">4. Your ATAC-seq sample shows TSS enrichment of only 3.5. What should you do?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 繼續下游分析，沒問題</span><span data-lang="en">A. Continue downstream analysis</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 樣本品質不佳（&lt; 6），建議重做或排除</span><span data-lang="en">B. Sample quality is poor (&lt; 6); rerun or exclude</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 表示樣本特別好</span><span data-lang="en">C. Means the sample is excellent</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 把閾值改為 1</span><span data-lang="en">D. Just change the threshold to 1</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<a href="cutrun.html"><span class="nav-dir" data-zh="← 上一步" data-en="← Previous">← 上一步</span><span class="nav-title" data-zh="CUT&amp;amp;RUN / CUT&amp;amp;Tag" data-en="CUT&amp;amp;RUN / CUT&amp;amp;Tag">CUT&amp;RUN / CUT&amp;Tag</span></a>
+<a href="hic.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="Hi-C 與 3D 基因組" data-en="Hi-C and the 3D Genome">Hi-C 與 3D 基因組</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+function switchTab(b,id){const p=b.closest('.code-tabs');p.querySelectorAll('.code-tab-btn').forEach(x=>x.classList.remove('active'));p.querySelectorAll('.code-tab-content').forEach(x=>x.classList.remove('active'));b.classList.add('active');document.getElementById(id).classList.add('active');}
+
+// Generate idealized fragment size distribution
+function fragSizeDist(quality){
+  const N=800;const dist=[];
+  for(let s=0;s<N;s++){
+    let v=0;
+    if(quality==='high'){
+      v += 0.9*Math.exp(-Math.pow((s-50)/25,2));   // NFR
+      v += 0.55*Math.exp(-Math.pow((s-190)/30,2)); // mono
+      v += 0.28*Math.exp(-Math.pow((s-380)/40,2)); // di
+      v += 0.12*Math.exp(-Math.pow((s-570)/50,2)); // tri
+    } else if(quality==='medium'){
+      v += 0.6*Math.exp(-Math.pow((s-60)/40,2));
+      v += 0.35*Math.exp(-Math.pow((s-190)/50,2));
+      v += 0.15*Math.exp(-Math.pow((s-380)/60,2));
+    } else if(quality==='poor'){
+      v += 0.7*Math.exp(-Math.pow((s-150)/120,2));
+    } else { // over-tag
+      v += 1.0*Math.exp(-Math.pow((s-40)/20,2));
+      v += 0.05*Math.exp(-Math.pow((s-180)/40,2));
+    }
+    dist.push(v);
+  }
+  return dist;
+}
+const fragChart=new Chart(document.getElementById('fragChart'),{
+  type:'line',
+  data:{labels:Array.from({length:800},(_,i)=>i),datasets:[{
+    label:'Fragment size distribution',data:fragSizeDist('high'),
+    borderColor:'rgba(26,107,90,0.9)',backgroundColor:'rgba(26,107,90,0.18)',fill:true,pointRadius:0,tension:0.2
+  }]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Fragment size (bp)'}},y:{title:{display:true,text:'Density'},min:0,max:1.0}}}
+});
+
+// Quality simulator
+const qualityChart=new Chart(document.getElementById('qualityChart'),{
+  type:'line',
+  data:{labels:Array.from({length:800},(_,i)=>i),datasets:[{
+    label:'Fragment size',data:fragSizeDist('high'),
+    borderColor:'rgba(26,107,90,0.9)',backgroundColor:'rgba(26,107,90,0.18)',fill:true,pointRadius:0,tension:0.2
+  }]},
+  options:{responsive:true,maintainAspectRatio:false,animation:false,plugins:{legend:{display:false}},scales:{x:{title:{display:true,text:'Fragment size (bp)'}},y:{title:{display:true,text:'Density'},min:0,max:1.0}}}
+});
+const QUALITY_STATS={
+  high:{tss:11.2,frip:0.42,verdict_zh:'✅ 樣本品質優秀，可直接下游分析。',verdict_en:'✅ Excellent quality — proceed to downstream analysis.'},
+  medium:{tss:7.1,frip:0.32,verdict_zh:'⚠️ 中等品質，可分析但建議檢查重複性。',verdict_en:'⚠️ Acceptable — analyze but verify reproducibility.'},
+  poor:{tss:3.8,frip:0.12,verdict_zh:'❌ 品質太差（TSS &lt; 6），建議重做或排除此樣本。',verdict_en:'❌ Poor (TSS &lt; 6) — rerun or exclude this sample.'},
+  overtag:{tss:5.2,frip:0.22,verdict_zh:'⚠️ Tn5 過量導致過度切割，核糖體訊號消失。',verdict_en:'⚠️ Over-tagmentation: nucleosomal signal lost.'}
+};
+function updATAC(q){
+  const L=I18n.get();const s=QUALITY_STATS[q];
+  document.getElementById('statTSS').textContent='TSS = '+s.tss;
+  document.getElementById('statFRiP').textContent='FRiP = '+s.frip;
+  document.getElementById('statVerdict').textContent=L==='zh'?s.verdict_zh:s.verdict_en;
+  qualityChart.data.datasets[0].data=fragSizeDist(q);
+  qualityChart.update('none');
+}
+document.querySelectorAll('#atacToggle .toggle-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#atacToggle .toggle-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');updATAC(b.dataset.q);
+  });
+});
+document.addEventListener('langchange',()=>updATAC(document.querySelector('#atacToggle .active').dataset.q));
+updATAC('high');
+
+// Quiz
+const QF={
+  zh:{q1_y:'Tn5 只能切到無 nucleosome 包裹的 linker DNA，因此 fragment size 呈現週期性。',q1_n:'正確答案：Tn5 切 linker。',q2_y:'Tn5 對 mtDNA 開放結構切割導致 chrM 高 reads；務必過濾或用 OMNI-ATAC。',q2_n:'正確答案：粒線體 chrM。',q3_y:'Tn5 二聚體切割留下 9 bp staggered，+4/-5 shift 才能取得真實切割點。',q3_n:'正確答案：校正 Tn5 9 bp offset。',q4_y:'ENCODE 標準 TSS ≥ 6 才可接受；3.5 為品質不佳。',q4_n:'正確答案：重做或排除。'},
+  en:{q1_y:'Tn5 can only cut linker DNA between nucleosomes, producing periodic fragment sizes.',q1_n:'Correct answer: Tn5 cuts linker DNA.',q2_y:'Tn5 happily cuts open mtDNA → high chrM reads; filter or use OMNI-ATAC.',q2_n:'Correct answer: mitochondrial chrM.',q3_y:'Tn5 dimer leaves a 9 bp staggered cut; +4/-5 shift recovers the true cut site.',q3_n:'Correct answer: correct Tn5 9 bp offset.',q4_y:'ENCODE standard requires TSS ≥ 6; 3.5 is poor quality.',q4_n:'Correct answer: rerun or exclude.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>

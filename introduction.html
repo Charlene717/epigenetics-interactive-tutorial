@@ -1,0 +1,401 @@
+<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Unit 0: Introduction — Epigenetics Tutorial</title>
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<nav class="top-nav"><div class="top-nav-inner">
+  <a href="index.html" class="top-nav-brand"><span>🧬</span> <span data-zh="表觀遺傳學教學" data-en="Epigenetics Tutorial">表觀遺傳學教學</span></a>
+  <ul class="top-nav-links">
+    <li><a href="introduction.html" class="active">Intro</a></li>
+    <li><a href="dna-methylation.html">WGBS/RRBS</a></li>
+    <li><a href="methylation-array.html">Array</a></li>
+    <li><a href="chipseq.html">ChIP-seq</a></li>
+    <li><a href="cutrun.html">CUT&amp;RUN/Tag</a></li>
+    <li><a href="atacseq.html">ATAC-seq</a></li>
+    <li><a href="hic.html">Hi-C</a></li>
+    <li><a href="single-cell.html">scEpi</a></li>
+    <li><a href="integration.html">Integ.</a></li>
+    <li><a href="references.html">Ref.</a></li>
+    <li><a href="references/index.html" data-zh="📚 參考資料" data-en="📚 References">📚 參考資料</a></li>
+  </ul>
+</div></nav>
+<div class="progress-bar-container"><div class="progress-bar" id="progressBar"></div></div>
+<header class="page-hero"><div class="step-badge">UNIT 0 / 9</div>
+<h1 data-zh="表觀遺傳學概論" data-en="Introduction to Epigenetics">表觀遺傳學概論</h1>
+<p class="subtitle" data-lang="zh">不改變 DNA 序列，卻決定基因「何時、何地、表達多少」的調控密碼。</p>
+<p class="subtitle" data-lang="en">The regulatory code that decides "when, where, and how much" a gene is expressed — without changing the DNA sequence.</p>
+</header>
+<main class="content-wrap">
+
+<!-- ===== Section 1: What is Epigenetics ===== -->
+<section class="section">
+<div class="section-label" data-zh="定義" data-en="DEFINITION">定義</div>
+<h2 data-zh="什麼是表觀遺傳學？" data-en="What is Epigenetics?">什麼是表觀遺傳學？</h2>
+<div data-lang="zh">
+<p><strong>表觀遺傳學 (Epigenetics)</strong> 研究的是「<strong>不改變 DNA 序列</strong>，卻可以遺傳或穩定維持的基因表達調控機制」。一個成人體內有 200 多種細胞類型——肝細胞、神經元、T 細胞——它們共享同一份基因組，但表現出截然不同的功能與形態。這個奇蹟，主要就是由表觀遺傳機制所達成。</p>
+<p>表觀遺傳資訊就像 DNA 之上的「<strong>第二層代碼</strong>」：它包含 DNA 上的化學修飾（甲基化）、纏繞在 DNA 周圍的組蛋白修飾、染色質的開閉狀態，以及基因組的 3D 摺疊方式。這些訊息共同決定了哪些基因被「打開」或「關閉」。</p>
+</div>
+<div data-lang="en">
+<p><strong>Epigenetics</strong> studies gene-expression regulation mechanisms that are <strong>heritable or stably maintained without changing the DNA sequence</strong>. An adult human body has over 200 cell types — hepatocytes, neurons, T cells — all sharing the same genome but displaying dramatically different functions and morphologies. This miracle is largely achieved through epigenetic mechanisms.</p>
+<p>Epigenetic information acts as a <strong>second layer of code</strong> on top of DNA: chemical modifications on DNA (methylation), modifications on histones around which DNA wraps, the open/closed state of chromatin, and the 3D folding of the genome. Together they decide which genes are "switched on" or "off."</p>
+</div>
+<div class="callout tip"><span class="callout-icon">💡</span><div>
+<span data-lang="zh"><strong>核心類比：</strong>如果 DNA 是<em>「樂譜」</em>，表觀基因組就是<em>「演奏者的詮釋與裝飾音」</em>。同一份樂譜在不同情境下可奏出截然不同的樂章。</span>
+<span data-lang="en"><strong>Core analogy:</strong> If DNA is the <em>"musical score,"</em> the epigenome is the <em>"performer's interpretation and ornamentation."</em> The same score can be played as dramatically different pieces.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 2: The Four Pillars ===== -->
+<section class="section">
+<div class="section-label" data-zh="四大支柱" data-en="FOUR PILLARS">四大支柱</div>
+<h2 data-zh="表觀遺傳的四大調控層級" data-en="Four Pillars of Epigenetic Regulation">表觀遺傳的四大調控層級</h2>
+<div data-lang="zh"><p>表觀遺傳機制由四個彼此交織的層級構成。理解它們的分工，是進入任何具體實驗技術的前提。</p></div>
+<div data-lang="en"><p>Epigenetic mechanisms operate at four interwoven levels. Understanding their division of labor is the prerequisite for any specific experimental technique.</p></div>
+
+<div class="card-grid cols-2">
+<div class="card"><div class="card-icon">🅼</div><h4><span data-zh="① DNA 甲基化" data-en="① DNA Methylation">① DNA 甲基化</span></h4>
+<div data-lang="zh"><p>在 cytosine 第 5 個碳原子加上甲基 (CH<sub>3</sub>)，主要發生在 <strong>CpG dinucleotide</strong> 上。哺乳動物 70-80% 的 CpG 位點處於高甲基化狀態，但 CpG island（啟動子附近）通常無甲基。</p>
+<p><strong>功能：</strong>啟動子 CpG island 甲基化 → 基因沉默；基因體甲基化 → 與表達正相關。</p>
+<p><strong>對應技術：</strong>WGBS、RRBS、EPIC array、ONT 直接定序。</p></div>
+<div data-lang="en"><p>Addition of a methyl group (CH<sub>3</sub>) to the 5th carbon of cytosine, mostly at <strong>CpG dinucleotides</strong>. In mammals, 70–80% of CpGs are highly methylated, but CpG islands (near promoters) are typically unmethylated.</p>
+<p><strong>Function:</strong> Promoter CpG-island methylation → gene silencing; gene-body methylation → positively correlated with expression.</p>
+<p><strong>Technologies:</strong> WGBS, RRBS, EPIC array, ONT direct sequencing.</p></div>
+</div>
+
+<div class="card"><div class="card-icon">🧶</div><h4><span data-zh="② 組蛋白修飾" data-en="② Histone Modifications">② 組蛋白修飾</span></h4>
+<div data-lang="zh"><p>組蛋白 (H2A/H2B/H3/H4) 的 N 端尾部可被加上多種化學基團：<strong>乙醯化 (ac)、甲基化 (me)、磷酸化 (ph)、泛素化 (ub)</strong>。不同位置、不同修飾組合形成「<strong>組蛋白密碼</strong>」(histone code)。</p>
+<p><strong>例：</strong>H3K4me3 = 活躍啟動子；H3K27ac = 活躍 enhancer；H3K27me3 = Polycomb 抑制；H3K9me3 = constitutive heterochromatin。</p>
+<p><strong>對應技術：</strong>ChIP-seq、CUT&amp;RUN、CUT&amp;Tag。</p></div>
+<div data-lang="en"><p>The N-terminal tails of histones (H2A/H2B/H3/H4) can be decorated with multiple chemical groups: <strong>acetylation (ac), methylation (me), phosphorylation (ph), ubiquitination (ub)</strong>. The combination forms the "<strong>histone code</strong>."</p>
+<p><strong>Examples:</strong> H3K4me3 = active promoters; H3K27ac = active enhancers; H3K27me3 = Polycomb repression; H3K9me3 = constitutive heterochromatin.</p>
+<p><strong>Technologies:</strong> ChIP-seq, CUT&amp;RUN, CUT&amp;Tag.</p></div>
+</div>
+
+<div class="card"><div class="card-icon">🔓</div><h4><span data-zh="③ 染色質可及性" data-en="③ Chromatin Accessibility">③ 染色質可及性</span></h4>
+<div data-lang="zh"><p>DNA 是「開放 (euchromatin)」還是「緊密 (heterochromatin)」纏繞？開放區域才能讓 transcription factor (TF) 與 RNA polymerase II 接觸 DNA。每個細胞類型大約只有 2-3% 的基因組處於開放狀態，而這些區域決定了該細胞的身分。</p>
+<p><strong>對應技術：</strong>ATAC-seq（最常用）、DNase-seq、MNase-seq、FAIRE-seq。</p></div>
+<div data-lang="en"><p>Is the DNA wrapped <strong>open (euchromatin)</strong> or <strong>tight (heterochromatin)</strong>? Only open regions allow transcription factors (TFs) and RNA polymerase II to contact DNA. About 2–3% of the genome is open in any given cell type — and these regions define cell identity.</p>
+<p><strong>Technologies:</strong> ATAC-seq (most popular), DNase-seq, MNase-seq, FAIRE-seq.</p></div>
+</div>
+
+<div class="card"><div class="card-icon">🌐</div><h4><span data-zh="④ 3D 染色質結構" data-en="④ 3D Chromatin Architecture">④ 3D 染色質結構</span></h4>
+<div data-lang="zh"><p>基因組並非線性鋪展——它在細胞核內被摺疊成多層結構：<strong>染色體疆域 (chromosome territories)</strong> → <strong>A/B compartments</strong> → <strong>TADs (~1 Mb)</strong> → <strong>chromatin loops (~100 kb)</strong>。Loops 讓相隔甚遠的 enhancer 能與 promoter 物理接觸，啟動基因表達。</p>
+<p><strong>對應技術：</strong>Hi-C、Micro-C、HiChIP、Capture Hi-C。</p></div>
+<div data-lang="en"><p>The genome is not laid out linearly — it folds into multiple layers in the nucleus: <strong>chromosome territories</strong> → <strong>A/B compartments</strong> → <strong>TADs (~1 Mb)</strong> → <strong>chromatin loops (~100 kb)</strong>. Loops bring distant enhancers into physical contact with promoters to activate gene expression.</p>
+<p><strong>Technologies:</strong> Hi-C, Micro-C, HiChIP, Capture Hi-C.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 3: Histone Modification Vocabulary ===== -->
+<section class="section">
+<div class="section-label" data-zh="必備字典" data-en="ESSENTIAL VOCAB">必備字典</div>
+<h2 data-zh="必背的組蛋白修飾辭典" data-en="Histone Modifications You Must Memorize">必背的組蛋白修飾辭典</h2>
+<div data-lang="zh"><p>進入 ChIP-seq、CUT&amp;Tag 等實驗前，請先掌握以下最常見的 7 種組蛋白修飾。命名方式為 <code>H[組蛋白編號]K[賴胺酸位置][修飾類型]</code>，例如 H3K4me3 = histone 3 lysine 4 trimethylation。</p></div>
+<div data-lang="en"><p>Before diving into ChIP-seq, CUT&amp;Tag, etc., master the 7 most common histone modifications. Naming: <code>H[histone#]K[lysine position][modification]</code>, e.g. H3K4me3 = histone 3 lysine 4 trimethylation.</p></div>
+
+<div class="modification-grid">
+  <div class="mod-card activator"><div class="mod-name">H3K4me3</div><div class="mod-role" data-lang="zh">活躍啟動子標記 — sharp narrow peak。</div><div class="mod-role" data-lang="en">Active promoter — sharp narrow peak.</div></div>
+  <div class="mod-card activator"><div class="mod-name">H3K27ac</div><div class="mod-role" data-lang="zh">活躍 enhancer / promoter — 細胞身分關鍵標記。</div><div class="mod-role" data-lang="en">Active enhancer / promoter — key marker of cell identity.</div></div>
+  <div class="mod-card activator"><div class="mod-name">H3K4me1</div><div class="mod-role" data-lang="zh">enhancer 區域標記（無論活躍與否）。</div><div class="mod-role" data-lang="en">Enhancer region marker (active or poised).</div></div>
+  <div class="mod-card activator"><div class="mod-name">H3K36me3</div><div class="mod-role" data-lang="zh">基因體轉錄延伸 — broad peak over gene body。</div><div class="mod-role" data-lang="en">Transcribed gene bodies — broad peak.</div></div>
+  <div class="mod-card repressor"><div class="mod-name">H3K27me3</div><div class="mod-role" data-lang="zh">Polycomb 抑制（PRC2 催化）— broad peak。</div><div class="mod-role" data-lang="en">Polycomb-mediated repression (catalyzed by PRC2) — broad peak.</div></div>
+  <div class="mod-card repressor"><div class="mod-name">H3K9me3</div><div class="mod-role" data-lang="zh">Constitutive heterochromatin — broad, 富含於 repetitive elements。</div><div class="mod-role" data-lang="en">Constitutive heterochromatin — broad, enriched at repeats.</div></div>
+  <div class="mod-card poised"><div class="mod-name">H3K4me3 + H3K27me3</div><div class="mod-role" data-lang="zh">Bivalent / poised — 幹細胞中常見，待發展信號決定走向。</div><div class="mod-role" data-lang="en">Bivalent / poised — common in stem cells, awaiting developmental cues.</div></div>
+</div>
+
+<div class="callout warn"><span class="callout-icon">⚠️</span><div>
+<span data-lang="zh"><strong>記憶口訣：</strong>「<strong>4 活，27 抑，9 緊，36 體</strong>」— K4 = 活躍、K27me3 = 抑制、K9me3 = 緊密 (heterochromatin)、K36me3 = 基因體 (gene body)。乙醯化 (ac) 幾乎一律代表活躍。</span>
+<span data-lang="en"><strong>Mnemonic:</strong> "<strong>4 active, 27 silent, 9 tight, 36 in body</strong>" — K4 = active, K27me3 = repressed, K9me3 = tight heterochromatin, K36me3 = gene body. Acetylation (ac) almost always means active.</span>
+</div></div>
+</section>
+
+<!-- ===== Section 4: Interactive — Histone Modification Matcher ===== -->
+<section class="section">
+<div class="section-label" data-zh="互動配對" data-en="INTERACTIVE">互動配對</div>
+<h2 data-zh="組蛋白修飾配對遊戲" data-en="Histone Modification Matcher">組蛋白修飾配對遊戲</h2>
+<div data-lang="zh"><p>選擇下方的<strong>染色質狀態</strong>，立刻看到對應的<strong>組蛋白修飾組合</strong>、<strong>染色質可及性</strong> 與<strong>典型基因表達狀態</strong>。</p></div>
+<div data-lang="en"><p>Select a <strong>chromatin state</strong> below to instantly see the corresponding <strong>histone modification combination</strong>, <strong>chromatin accessibility</strong>, and <strong>typical gene expression status</strong>.</p></div>
+<div class="interactive-panel">
+  <div class="toggle-row" id="stateToggle">
+    <button class="toggle-btn active" data-state="active-promoter">Active Promoter</button>
+    <button class="toggle-btn" data-state="active-enhancer">Active Enhancer</button>
+    <button class="toggle-btn" data-state="poised-enhancer">Poised Enhancer</button>
+    <button class="toggle-btn" data-state="polycomb">Polycomb (Bivalent)</button>
+    <button class="toggle-btn" data-state="heterochromatin">Heterochromatin</button>
+  </div>
+  <div class="diagram-box">
+    <svg id="stateDiagram" viewBox="0 0 600 280" xmlns="http://www.w3.org/2000/svg">
+      <!-- DNA line -->
+      <line x1="40" y1="180" x2="560" y2="180" stroke="#1a6b5a" stroke-width="3"/>
+      <!-- Nucleosomes -->
+      <g id="nucleosomes">
+        <circle cx="120" cy="180" r="22" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+        <circle cx="200" cy="180" r="22" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+        <circle cx="280" cy="180" r="22" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+        <circle cx="360" cy="180" r="22" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+        <circle cx="440" cy="180" r="22" fill="#d4a03c" stroke="#8a6d28" stroke-width="2"/>
+      </g>
+      <!-- Marks -->
+      <g id="marks" font-family="JetBrains Mono,monospace" font-size="12" font-weight="700"></g>
+      <!-- RNA pol -->
+      <g id="rnapol" opacity="0">
+        <ellipse cx="500" cy="155" rx="22" ry="14" fill="#1a6b5a"/>
+        <text x="500" y="160" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">Pol II</text>
+        <path d="M520,155 Q540,140 560,150" stroke="#c0392b" stroke-width="2" fill="none" stroke-dasharray="3,2"/>
+      </g>
+      <!-- Caption -->
+      <text id="diagramCaption" x="300" y="245" text-anchor="middle" fill="#555" font-size="13" font-family="DM Sans,sans-serif"></text>
+    </svg>
+  </div>
+  <div class="card-grid cols-2" id="stateInfo"></div>
+</div>
+</section>
+
+<!-- ===== Section 5: Why This Matters ===== -->
+<section class="section">
+<div class="section-label" data-zh="生物意義" data-en="BIOLOGICAL IMPORTANCE">生物意義</div>
+<h2 data-zh="為什麼表觀遺傳學重要？" data-en="Why Does Epigenetics Matter?">為什麼表觀遺傳學重要？</h2>
+
+<div class="card-grid cols-2">
+<div class="card"><h4>🧠 <span data-zh="細胞身分" data-en="Cell Identity">細胞身分</span></h4>
+<div data-lang="zh"><p>同一個基因組，藉由不同的表觀組合，產生 200+ 細胞類型。每一種特化細胞都有獨特的<strong>表觀指紋</strong>（如肝臟細胞高表達 ALB，伴隨 ALB 基因啟動子 H3K4me3 強訊號）。</p></div>
+<div data-lang="en"><p>The same genome, through different epigenetic combinations, produces 200+ cell types. Each specialized cell has a unique <strong>epigenetic fingerprint</strong> (e.g., hepatocytes highly express ALB with strong H3K4me3 at the ALB promoter).</p></div>
+</div>
+
+<div class="card"><h4>🌱 <span data-zh="發育與分化" data-en="Development &amp; Differentiation">發育與分化</span></h4>
+<div data-lang="zh"><p>受精卵到成體的發育過程中，表觀基因組發生兩波<strong>大規模重設 (reprogramming)</strong>：(1) 受精後、(2) primordial germ cell。錯誤的重設會導致先天疾病（如 imprinting disorders）。</p></div>
+<div data-lang="en"><p>During zygote-to-adult development, two waves of <strong>large-scale epigenetic reprogramming</strong> occur: (1) after fertilization and (2) in primordial germ cells. Errors cause congenital diseases (e.g., imprinting disorders).</p></div>
+</div>
+
+<div class="card"><h4>🎗️ <span data-zh="癌症與表觀失調" data-en="Cancer &amp; Epigenetic Dysregulation">癌症與表觀失調</span></h4>
+<div data-lang="zh"><p>幾乎所有癌症都有顯著的表觀基因組重塑：抑癌基因 promoter 過甲基化、enhancer 異常活化、3D 結構重組。許多 epigenetic drugs（如 DNMT inhibitor、HDAC inhibitor）已用於臨床。</p></div>
+<div data-lang="en"><p>Nearly all cancers exhibit significant epigenome remodeling: tumor-suppressor promoter hypermethylation, aberrant enhancer activation, 3D structure rearrangement. Many epigenetic drugs (DNMT inhibitors, HDAC inhibitors) are in clinical use.</p></div>
+</div>
+
+<div class="card"><h4>🌍 <span data-zh="環境與遺傳" data-en="Environment &amp; Inheritance">環境與遺傳</span></h4>
+<div data-lang="zh"><p>飲食、壓力、毒素等環境因素可改變表觀組——某些變化甚至可能<strong>跨世代遺傳 (transgenerational inheritance)</strong>。著名例子：荷蘭飢荒研究 (Dutch Hunger Winter)。</p></div>
+<div data-lang="en"><p>Diet, stress, and toxins can modify the epigenome — some changes may even be <strong>transgenerational</strong>. Famous example: the Dutch Hunger Winter study.</p></div>
+</div>
+</div>
+</section>
+
+<!-- ===== Section 6: Technique Roadmap ===== -->
+<section class="section">
+<div class="section-label" data-zh="技術全景" data-en="TECHNIQUE LANDSCAPE">技術全景</div>
+<h2 data-zh="表觀基因組技術選擇地圖" data-en="Epigenomic Technique Selection Map">表觀基因組技術選擇地圖</h2>
+<div data-lang="zh"><p>哪一種技術適合你的研究問題？以下決策樹幫助你快速定位。</p></div>
+<div data-lang="en"><p>Which technique fits your research question? Use this decision tree to find your starting point.</p></div>
+
+<div class="decision-tree">
+<h4>🌳 <span data-zh="技術選擇決策樹" data-en="Technique Selection Decision Tree">技術選擇決策樹</span></h4>
+<div data-lang="zh">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>你想觀察 <strong>DNA 甲基化</strong>？<span class="dt-arrow">→</span> 全基因組廣度且需高解析度 → <strong>WGBS</strong>；CpG island 為主 → <strong>RRBS</strong>；大樣本人類臨床研究 → <strong>EPIC/450K array</strong>。</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>你想找 <strong>某個蛋白</strong>（TF / 組蛋白修飾）的結合位點？<span class="dt-arrow">→</span> 充足細胞數 (&gt;1M) → <strong>ChIP-seq</strong>；少量細胞 (&lt;100K) 或希望低 background → <strong>CUT&amp;RUN / CUT&amp;Tag</strong>。</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>你想找出所有「<strong>調控元件</strong>」（promoter + enhancer），但不知道是什麼蛋白？<span class="dt-arrow">→</span> <strong>ATAC-seq</strong>（最常用）。</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>你想知道 <strong>遠端 enhancer 連到哪個基因</strong>？<span class="dt-arrow">→</span> <strong>Hi-C / Micro-C</strong>（全基因組）或 <strong>HiChIP</strong>（針對特定蛋白）。</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>樣本是異質細胞群（如腫瘤、組織）？<span class="dt-arrow">→</span> 走<strong>單細胞版本</strong>：scATAC-seq、snmC-seq、scCUT&amp;Tag。</div></div>
+</div>
+<div data-lang="en">
+<div class="dt-node"><span class="dt-q">Q1:</span><div>Studying <strong>DNA methylation</strong>? <span class="dt-arrow">→</span> Genome-wide, high-resolution → <strong>WGBS</strong>; CpG-island focused → <strong>RRBS</strong>; large clinical cohorts → <strong>EPIC/450K array</strong>.</div></div>
+<div class="dt-node"><span class="dt-q">Q2:</span><div>Mapping binding sites of <strong>a specific protein</strong> (TF / histone mark)? <span class="dt-arrow">→</span> Plenty of cells (&gt;1M) → <strong>ChIP-seq</strong>; low input (&lt;100K) or want low background → <strong>CUT&amp;RUN / CUT&amp;Tag</strong>.</div></div>
+<div class="dt-node"><span class="dt-q">Q3:</span><div>Find all <strong>regulatory elements</strong> (promoters + enhancers) without knowing which protein? <span class="dt-arrow">→</span> <strong>ATAC-seq</strong> (most popular).</div></div>
+<div class="dt-node"><span class="dt-q">Q4:</span><div>Want to know which gene a <strong>distal enhancer</strong> connects to? <span class="dt-arrow">→</span> <strong>Hi-C / Micro-C</strong> (genome-wide) or <strong>HiChIP</strong> (protein-specific).</div></div>
+<div class="dt-node"><span class="dt-q">Q5:</span><div>Heterogeneous sample (tumor, tissue)? <span class="dt-arrow">→</span> Use <strong>single-cell versions</strong>: scATAC-seq, snmC-seq, scCUT&amp;Tag.</div></div>
+</div>
+</div>
+
+<table class="comp-table">
+<thead><tr>
+<th data-zh="技術" data-en="Technique">技術</th>
+<th data-zh="目標" data-en="Targets">目標</th>
+<th data-zh="解析度" data-en="Resolution">解析度</th>
+<th data-zh="細胞需求" data-en="Cell input">細胞需求</th>
+</tr></thead>
+<tbody>
+<tr><td>WGBS</td><td data-lang="zh">每個 CpG 的甲基化</td><td data-lang="en">CpG-level methylation</td><td data-zh="單鹼基" data-en="Single-base">單鹼基</td><td>≥ 100 ng DNA</td></tr>
+<tr><td>EPIC array</td><td data-lang="zh">~935K CpGs</td><td data-lang="en">~935K CpGs</td><td data-zh="預先設計位點" data-en="Predefined sites">預先設計位點</td><td>≥ 250 ng DNA</td></tr>
+<tr><td>ChIP-seq</td><td data-lang="zh">特定組蛋白修飾 / TF</td><td data-lang="en">Specific histone mark / TF</td><td>~150 bp</td><td>1–10 M cells</td></tr>
+<tr><td>CUT&amp;RUN</td><td data-lang="zh">特定組蛋白修飾 / TF</td><td data-lang="en">Specific histone mark / TF</td><td>~50 bp</td><td>10K–500K cells</td></tr>
+<tr><td>CUT&amp;Tag</td><td data-lang="zh">特定組蛋白修飾 / TF</td><td data-lang="en">Specific histone mark / TF</td><td>~50 bp</td><td>100–60K cells</td></tr>
+<tr><td>ATAC-seq</td><td data-lang="zh">所有開放染色質區域</td><td data-lang="en">All open chromatin regions</td><td>~150 bp</td><td>50K cells</td></tr>
+<tr><td>Hi-C</td><td data-lang="zh">全基因組 3D 接觸</td><td data-lang="en">Genome-wide 3D contacts</td><td>1 kb–1 Mb</td><td>~1M cells</td></tr>
+<tr><td>scATAC-seq</td><td data-lang="zh">單細胞染色質可及性</td><td data-lang="en">Single-cell chromatin accessibility</td><td data-zh="單細胞 / peak" data-en="Single cell / peak">單細胞 / peak</td><td>1K–100K cells</td></tr>
+</tbody></table>
+</section>
+
+<!-- ===== Section 7: Brief History ===== -->
+<section class="section">
+<div class="section-label" data-zh="歷史脈絡" data-en="HISTORICAL CONTEXT">歷史脈絡</div>
+<h2 data-zh="表觀遺傳學的關鍵里程碑" data-en="Key Milestones in Epigenetics">表觀遺傳學的關鍵里程碑</h2>
+
+<div class="timeline-vertical">
+  <div class="tl-event"><span class="tl-year">1942</span>
+    <h5 data-zh="Waddington 提出 epigenetic landscape" data-en="Waddington proposes the epigenetic landscape">Waddington 提出 epigenetic landscape</h5>
+    <p data-lang="zh">英國生物學家 Conrad H. Waddington 以「丘陵與球」的比喻描述細胞命運，首創 "epigenetics" 一詞。</p>
+    <p data-lang="en">British biologist Conrad H. Waddington used a "hills-and-balls" metaphor to describe cell fate, coining the term "epigenetics."</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">1975</span>
+    <h5 data-zh="DNA 5-methylcytosine 與基因表達連結" data-en="DNA 5-methylcytosine linked to gene expression">DNA 5-methylcytosine 與基因表達連結</h5>
+    <p data-lang="zh">Riggs 與 Holliday 提出 DNA 甲基化是調控基因表達的機制，奠定後續數十年的研究方向。</p>
+    <p data-lang="en">Riggs and Holliday proposed DNA methylation as a gene-regulatory mechanism, laying the foundation for decades of research.</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">2000</span>
+    <h5 data-zh="ChIP-chip 與 ChIP-seq 誕生" data-en="ChIP-chip and ChIP-seq emerge">ChIP-chip 與 ChIP-seq 誕生</h5>
+    <p data-lang="zh">免疫沉澱結合微陣列 (2000)、再結合次世代定序 (2007)，使全基因組組蛋白修飾與 TF 結合可定量化。</p>
+    <p data-lang="en">Immunoprecipitation paired with microarrays (2000) and later NGS (2007) made genome-wide histone &amp; TF profiling quantitative.</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">2009</span>
+    <h5 data-zh="Hi-C 揭示 3D 基因組" data-en="Hi-C reveals 3D genome">Hi-C 揭示 3D 基因組</h5>
+    <p data-lang="zh">Lieberman-Aiden 等發表第一篇 Hi-C 論文，發現 A/B compartments，開啟 3D 基因組學時代。</p>
+    <p data-lang="en">Lieberman-Aiden et al. published the first Hi-C paper, discovering A/B compartments and ushering in the era of 3D genomics.</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">2013</span>
+    <h5 data-zh="ATAC-seq 簡化開放染色質分析" data-en="ATAC-seq simplifies open chromatin profiling">ATAC-seq 簡化開放染色質分析</h5>
+    <p data-lang="zh">Buenrostro 等發明 ATAC-seq，僅需 500–50,000 細胞，迅速取代 DNase-seq 成為主流。</p>
+    <p data-lang="en">Buenrostro et al. invented ATAC-seq, requiring only 500–50,000 cells and quickly replacing DNase-seq as the dominant method.</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">2017</span>
+    <h5 data-zh="CUT&amp;RUN 與 CUT&amp;Tag 革新組蛋白定位" data-en="CUT&amp;RUN and CUT&amp;Tag revolutionize histone profiling">CUT&amp;RUN 與 CUT&amp;Tag</h5>
+    <p data-lang="zh">Henikoff 實驗室相繼推出 CUT&amp;RUN (2017) 與 CUT&amp;Tag (2019)，低投入、高訊噪比，逐漸取代 ChIP-seq。</p>
+    <p data-lang="en">The Henikoff lab introduced CUT&amp;RUN (2017) and CUT&amp;Tag (2019) — low input, high signal-to-noise — gradually replacing ChIP-seq.</p>
+  </div>
+  <div class="tl-event"><span class="tl-year">2018+</span>
+    <h5 data-zh="單細胞表觀基因組學爆發" data-en="Single-cell epigenomics takes off">單細胞表觀基因組學爆發</h5>
+    <p data-lang="zh">10x Genomics scATAC-seq、snmC-seq2、Paired-Tag、SHARE-seq 等多模態技術陸續問世，異質性研究走入新時代。</p>
+    <p data-lang="en">10x Genomics scATAC-seq, snmC-seq2, Paired-Tag, SHARE-seq and other multimodal methods opened a new era of heterogeneity research.</p>
+  </div>
+</div>
+</section>
+
+<!-- ===== Section 8: Quiz ===== -->
+<section class="quiz-section">
+<h3>📝 <span data-zh="自我檢測" data-en="Self-Check">自我檢測</span></h3>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">1. 同一個體的肝細胞與神經元基因組完全相同，但功能差異巨大。這主要由什麼決定？</p>
+<p data-lang="en">1. Hepatocytes and neurons in the same individual have identical genomes but vastly different functions. What primarily determines this?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 不同細胞累積了不同的 DNA 突變</span><span data-lang="en">A. Different cells accumulated different DNA mutations</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 表觀遺傳機制（DNA 甲基化、組蛋白修飾、染色質結構）</span><span data-lang="en">B. Epigenetic mechanisms (DNA methylation, histone modifications, chromatin structure)</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. mtDNA 含量的差異</span><span data-lang="en">C. Differences in mtDNA content</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 染色體數目不同</span><span data-lang="en">D. Different chromosome numbers</span></div>
+</div><div class="quiz-feedback" id="fb1"></div></div>
+
+<div class="quiz-q" data-answer="2">
+<p data-lang="zh">2. 下列何者最能標示「活躍 enhancer」？</p>
+<p data-lang="en">2. Which best marks an "active enhancer"?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. H3K27me3</span><span data-lang="en">A. H3K27me3</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. H3K9me3</span><span data-lang="en">B. H3K9me3</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. H3K27ac + H3K4me1</span><span data-lang="en">C. H3K27ac + H3K4me1</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 啟動子 CpG island 高甲基化</span><span data-lang="en">D. Hypermethylated promoter CpG island</span></div>
+</div><div class="quiz-feedback" id="fb2"></div></div>
+
+<div class="quiz-q" data-answer="0">
+<p data-lang="zh">3. 若你只有 10,000 顆稀有腫瘤細胞，想觀察 H3K27ac 的分佈，最適合的技術為？</p>
+<p data-lang="en">3. With only 10,000 rare tumor cells, which technique is most suitable for profiling H3K27ac?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. CUT&amp;Tag</span><span data-lang="en">A. CUT&amp;Tag</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 傳統 ChIP-seq</span><span data-lang="en">B. Conventional ChIP-seq</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. Hi-C</span><span data-lang="en">C. Hi-C</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. WGBS</span><span data-lang="en">D. WGBS</span></div>
+</div><div class="quiz-feedback" id="fb3"></div></div>
+
+<div class="quiz-q" data-answer="1">
+<p data-lang="zh">4. 啟動子 CpG island 高甲基化 (hypermethylation) 通常導致？</p>
+<p data-lang="en">4. Hypermethylation of a promoter CpG island typically leads to?</p>
+<div class="quiz-options">
+<div class="quiz-opt" data-idx="0"><span data-lang="zh">A. 基因高表達</span><span data-lang="en">A. Gene overexpression</span></div>
+<div class="quiz-opt" data-idx="1"><span data-lang="zh">B. 基因沉默 (silencing)</span><span data-lang="en">B. Gene silencing</span></div>
+<div class="quiz-opt" data-idx="2"><span data-lang="zh">C. 基因突變率上升</span><span data-lang="en">C. Increased mutation rate</span></div>
+<div class="quiz-opt" data-idx="3"><span data-lang="zh">D. 染色體斷裂</span><span data-lang="en">D. Chromosome breakage</span></div>
+</div><div class="quiz-feedback" id="fb4"></div></div>
+</section>
+
+<nav class="page-nav">
+<div class="placeholder"></div>
+<a href="dna-methylation.html"><span class="nav-dir" data-zh="下一步 →" data-en="Next →">下一步 →</span><span class="nav-title" data-zh="DNA 甲基化定序 (WGBS / RRBS)" data-en="DNA Methylation Sequencing (WGBS / RRBS)">DNA 甲基化定序 (WGBS / RRBS)</span></a>
+</nav>
+</main>
+<footer class="site-footer">© Charlene — Epigenetics Interactive Tutorial</footer>
+<script src="i18n.js"></script>
+<script>
+// Progress bar
+window.addEventListener('scroll',()=>{const h=document.documentElement;document.getElementById('progressBar').style.width=(h.scrollTop/(h.scrollHeight-h.clientHeight))*100+'%';});
+
+// Chromatin state interactive
+const STATES={
+  'active-promoter':{
+    marks:[{x:120,t:'me3',c:'#1a6b5a'},{x:200,t:'ac',c:'#d4a03c'},{x:280,t:'ac',c:'#d4a03c'},{x:360,t:'me3',c:'#1a6b5a'}],
+    nucColor:'#ffeebf',pol:true,
+    zh:{title:'活躍啟動子',desc:'H3K4me3 + H3K27ac，核糖體分散、染色質開放，RNA Pol II 結合啟動轉錄。',state:'染色質開放（高 ATAC 訊號）',expr:'基因強烈表達'},
+    en:{title:'Active Promoter',desc:'H3K4me3 + H3K27ac, spaced nucleosomes, open chromatin, RNA Pol II bound and transcribing.',state:'Open (high ATAC signal)',expr:'Strong gene expression'}
+  },
+  'active-enhancer':{
+    marks:[{x:120,t:'me1',c:'#1a6b5a'},{x:200,t:'ac',c:'#d4a03c'},{x:280,t:'me1',c:'#1a6b5a'},{x:360,t:'ac',c:'#d4a03c'}],
+    nucColor:'#ffeebf',pol:false,
+    zh:{title:'活躍 enhancer',desc:'H3K4me1 + H3K27ac，染色質開放、TF 大量結合，透過 chromatin loop 與目標啟動子互動。',state:'開放（high ATAC）',expr:'透過 loop 增強目標基因表達'},
+    en:{title:'Active Enhancer',desc:'H3K4me1 + H3K27ac, open chromatin with many TFs bound, contacts target promoters via chromatin loops.',state:'Open (high ATAC)',expr:'Enhances target gene via loop'}
+  },
+  'poised-enhancer':{
+    marks:[{x:120,t:'me1',c:'#1a6b5a'},{x:200,t:'me1',c:'#1a6b5a'},{x:280,t:'me1',c:'#1a6b5a'},{x:360,t:'me1',c:'#1a6b5a'}],
+    nucColor:'#e6e0d4',pol:false,
+    zh:{title:'Poised enhancer',desc:'只有 H3K4me1 而無 H3K27ac，染色質中度可及，等待信號啟動。常見於分化前的祖細胞。',state:'中度可及',expr:'目前無強表達，待分化信號'},
+    en:{title:'Poised Enhancer',desc:'H3K4me1 present but no H3K27ac, chromatin partially accessible, awaiting activation. Common in progenitor cells.',state:'Moderately accessible',expr:'Not yet driving expression'}
+  },
+  'polycomb':{
+    marks:[{x:120,t:'me3',c:'#1a6b5a'},{x:200,t:'K27me3',c:'#c0392b'},{x:280,t:'me3',c:'#1a6b5a'},{x:360,t:'K27me3',c:'#c0392b'}],
+    nucColor:'#d9d0c0',pol:false,
+    zh:{title:'Bivalent / Polycomb',desc:'H3K4me3 (活躍) 與 H3K27me3 (抑制) 共存，由 PRC2 維持的「待命狀態」，幹細胞特徵。',state:'封閉但隨時可開啟',expr:'低表達，可被快速激活'},
+    en:{title:'Bivalent / Polycomb',desc:'Both H3K4me3 (active) and H3K27me3 (repressive) present — "poised" state maintained by PRC2, hallmark of stem cells.',state:'Closed but primed',expr:'Low; rapidly activatable'}
+  },
+  'heterochromatin':{
+    marks:[{x:120,t:'K9me3',c:'#c0392b'},{x:200,t:'K9me3',c:'#c0392b'},{x:280,t:'K9me3',c:'#c0392b'},{x:360,t:'K9me3',c:'#c0392b'},{x:440,t:'K9me3',c:'#c0392b'}],
+    nucColor:'#998b6f',pol:false,
+    zh:{title:'Heterochromatin (緊密)',desc:'H3K9me3 主導，HP1 結合形成緊密包裹的 heterochromatin，常見於著絲粒、端粒、重複序列。',state:'封閉（無 ATAC 訊號）',expr:'幾乎不表達'},
+    en:{title:'Heterochromatin',desc:'H3K9me3 dominant, HP1 binds to form tightly packed heterochromatin, typical at centromeres, telomeres, repeats.',state:'Closed (no ATAC signal)',expr:'Essentially silent'}
+  }
+};
+
+function setState(stateKey){
+  const s=STATES[stateKey],L=I18n.get();
+  // Update nucleosomes color
+  document.querySelectorAll('#nucleosomes circle').forEach(c=>c.setAttribute('fill',s.nucColor));
+  // Update marks
+  const marksG=document.getElementById('marks');marksG.innerHTML='';
+  s.marks.forEach(m=>{
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',m.x);t.setAttribute('y',135);t.setAttribute('text-anchor','middle');
+    t.setAttribute('fill',m.c);t.textContent=m.t;marksG.appendChild(t);
+    // line
+    const line=document.createElementNS('http://www.w3.org/2000/svg','line');
+    line.setAttribute('x1',m.x);line.setAttribute('y1',158);line.setAttribute('x2',m.x);line.setAttribute('y2',140);
+    line.setAttribute('stroke',m.c);line.setAttribute('stroke-width','1.5');marksG.appendChild(line);
+  });
+  // Pol II
+  document.getElementById('rnapol').setAttribute('opacity',s.pol?'1':'0');
+  // Caption
+  document.getElementById('diagramCaption').textContent=s[L].title;
+  // Info cards
+  const info=document.getElementById('stateInfo');
+  const stateLabel=L==='zh'?'染色質狀態':'Chromatin state';
+  const exprLabel=L==='zh'?'基因表達':'Gene expression';
+  info.innerHTML=`<div class="card"><h4>${s[L].title}</h4><p>${s[L].desc}</p></div><div class="card"><h4>📌 ${stateLabel} / ${exprLabel}</h4><p><strong>${stateLabel}:</strong> ${s[L].state}<br><strong>${exprLabel}:</strong> ${s[L].expr}</p></div>`;
+}
+document.querySelectorAll('#stateToggle .toggle-btn').forEach(b=>{
+  b.addEventListener('click',()=>{
+    document.querySelectorAll('#stateToggle .toggle-btn').forEach(x=>x.classList.remove('active'));
+    b.classList.add('active');setState(b.dataset.state);
+  });
+});
+document.addEventListener('langchange',()=>setState(document.querySelector('#stateToggle .active').dataset.state));
+setState('active-promoter');
+
+// Quiz
+const QF={
+  zh:{q1_y:'同一基因組透過 DNA 甲基化、組蛋白修飾、染色質結構等表觀機制，產生 200+ 種特化細胞。',q1_n:'正確答案：表觀遺傳機制。',q2_y:'H3K27ac + H3K4me1 是活躍 enhancer 的標誌組合。',q2_n:'正確答案：H3K27ac + H3K4me1。',q3_y:'CUT&Tag 僅需 ~100–60K 細胞，背景低、解析度高，適合稀有樣本。',q3_n:'正確答案：CUT&Tag。',q4_y:'啟動子 CpG island 高甲基化阻止 TF 與 Pol II 結合，造成基因沉默。',q4_n:'正確答案：基因沉默。'},
+  en:{q1_y:'Identical genome → 200+ specialized cell types via epigenetic mechanisms (methylation, histones, chromatin).',q1_n:'Correct answer: epigenetic mechanisms.',q2_y:'H3K27ac + H3K4me1 is the hallmark combination for active enhancers.',q2_n:'Correct answer: H3K27ac + H3K4me1.',q3_y:'CUT&Tag needs only ~100–60K cells with low background and high resolution — perfect for rare samples.',q3_n:'Correct answer: CUT&Tag.',q4_y:'Promoter CpG-island hypermethylation blocks TFs and Pol II → gene silencing.',q4_n:'Correct answer: gene silencing.'}
+};
+document.querySelectorAll('.quiz-q').forEach((q,qi)=>{const ans=+q.dataset.answer;q.querySelectorAll('.quiz-opt').forEach(o=>{o.addEventListener('click',()=>{if(q.classList.contains('answered'))return;q.classList.add('answered');const fb=document.getElementById('fb'+(qi+1));const ok=+o.dataset.idx===ans;o.classList.add(ok?'correct':'wrong');if(!ok)q.querySelectorAll('.quiz-opt')[ans].classList.add('correct');const L=I18n.get();fb.className='quiz-feedback show '+(ok?'correct-fb':'wrong-fb');fb.textContent=(ok?'✅ ':'❌ ')+(QF[L]['q'+(qi+1)+'_'+(ok?'y':'n')]||'');});});});
+</script>
+</body></html>
